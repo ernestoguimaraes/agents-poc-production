@@ -1,0 +1,1601 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1224">
+  <title>Prontidão para produção — Agentes de IA</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f7fb;
+      --muted: #9daac2;
+      --quiet: #72809b;
+      --line: rgba(167, 188, 224, .14);
+      --panel: rgba(18, 29, 51, .88);
+      --panel-strong: #121d33;
+      --canvas: #0b1224;
+      --teal: #55e0c0;
+      --blue: #79b9ff;
+      --amber: #ffcd73;
+      --red: #ff8585;
+      --radius: 20px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 82% 4%, rgba(52, 121, 165, .16), transparent 34rem),
+        radial-gradient(ellipse at 4% 48%, rgba(34, 102, 106, .12), transparent 34rem),
+        var(--canvas);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: var(--teal); }
+
+    .shell {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      padding: 28px clamp(16px, 3vw, 44px) 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 42px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #dce8f8;
+      font-size: .84rem;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid rgba(85, 224, 192, .42);
+      border-radius: 12px;
+      color: var(--teal);
+      background: rgba(85, 224, 192, .08);
+      font-size: 1rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .topbar { flex-wrap: wrap; }
+    .top-actions { flex-wrap: wrap; gap: 6px; }
+    #language { background: var(--panel-strong); font: inherit; font-size: .85rem; }
+    #info { color: var(--teal); }
+    #replay:not([hidden]) { display: block; }
+    #references { width: min(580px, 94vw); max-height: 88dvh; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel-strong); color: var(--ink); }
+    #references::backdrop { background: #030912cc; }
+    #references h2 { margin: 0; font-size: 1.35rem; }
+    #references p, #references li { color: #c6d4eb; font-size: .9rem; line-height: 1.55; }
+    #references ol { padding-left: 1.3rem; }
+    #references li { margin: 8px 0; }
+    #references form { text-align: right; }
+    #language:focus-visible, #references a:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+    .subtle-button {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: #c4cfe0;
+      background: rgba(255,255,255,.025);
+      cursor: pointer;
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .subtle-button:hover { border-color: rgba(85,224,192,.5); background: rgba(85,224,192,.06); }
+    .subtle-button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+
+    .intro { max-width: 820px; margin-bottom: 30px; }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--teal);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 740px;
+      margin: 0;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.04;
+      letter-spacing: -.055em;
+    }
+    .intro-copy {
+      max-width: 650px;
+      margin: 18px 0 0;
+      color: #afbdd2;
+      font-size: clamp(1rem, 1.7vw, 1.16rem);
+      line-height: 1.65;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 24px 0 32px;
+    }
+
+    .legend-chip, .priority {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #c8d4e5;
+      background: rgba(255,255,255,.025);
+      font-size: .68rem;
+      font-weight: 750;
+      letter-spacing: .035em;
+      white-space: nowrap;
+    }
+    .legend-chip.essential, .priority.essential { border-color: rgba(255,133,133,.35); color: #ffb1b1; background: rgba(255,133,133,.08); }
+    .legend-chip.important, .priority.important { border-color: rgba(255,205,115,.32); color: #ffdc9e; background: rgba(255,205,115,.07); }
+    .legend-chip.maturity, .priority.maturity { border-color: rgba(121,185,255,.32); color: #a9d2ff; background: rgba(121,185,255,.07); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(38vw, 490px);
+      align-items: start;
+      gap: 24px;
+    }
+
+    .checklist { min-width: 0; }
+    .checklist-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 14px;
+    }
+    .checklist-heading h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+    .checklist-heading p { margin: 5px 0 0; color: var(--muted); font-size: .88rem; }
+    .live-count { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+
+    .category {
+      margin-bottom: 12px;
+      overflow: clip;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(20,33,57,.94), rgba(15,25,44,.94));
+      box-shadow: 0 12px 35px rgba(0,0,0,.1);
+    }
+    .category[open] { border-color: rgba(111,157,205,.27); }
+    .category summary {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto 20px;
+      align-items: center;
+      gap: 13px;
+      min-height: 82px;
+      padding: 14px 18px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .category summary::-webkit-details-marker { display: none; }
+    .category summary::after {
+      width: 9px;
+      height: 9px;
+      border-right: 1.5px solid #91a1bb;
+      border-bottom: 1.5px solid #91a1bb;
+      content: "";
+      transform: rotate(45deg) translateY(-2px);
+      transition: transform .18s ease;
+    }
+    .category[open] summary::after { transform: rotate(225deg) translate(-2px,-1px); }
+    .category-number {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgba(85,224,192,.23);
+      border-radius: 13px;
+      color: var(--teal);
+      background: rgba(85,224,192,.07);
+      font-size: .83rem;
+      font-weight: 850;
+    }
+    .category-name { display: block; font-size: 1rem; font-weight: 760; }
+    .category-pillar { display: block; margin-top: 4px; color: var(--quiet); font-size: .73rem; }
+    .category-stats { text-align: right; }
+    .category-fraction { display: block; color: #edf4ff; font-size: .84rem; font-weight: 750; }
+    .category-points { display: block; margin-top: 4px; color: var(--quiet); font-size: .71rem; }
+
+    .items {
+      display: grid;
+      gap: 8px;
+      padding: 0 12px 14px;
+    }
+    .item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 12px;
+      padding: 14px 13px;
+      border: 1px solid rgba(167,188,224,.1);
+      border-radius: 14px;
+      background: rgba(7,14,28,.26);
+      cursor: pointer;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    .item:hover { border-color: rgba(85,224,192,.25); background: rgba(85,224,192,.035); }
+    .item:has(input:checked) { border-color: rgba(85,224,192,.32); background: rgba(44,135,117,.11); }
+    .item input {
+      width: 19px;
+      height: 19px;
+      margin: 2px 0 0;
+      accent-color: #42d4b0;
+      cursor: pointer;
+    }
+    .item-copy { min-width: 0; }
+    .item-title { display: block; color: #edf3fc; font-size: .9rem; font-weight: 720; line-height: 1.4; }
+    .item-description { display: block; margin-top: 4px; color: #9eacc2; font-size: .79rem; line-height: 1.5; }
+    .item-meta { display: flex; flex-direction: column; align-items: end; gap: 6px; }
+    .points { color: #e7eef9; font-size: .76rem; font-weight: 800; white-space: nowrap; }
+    .priority { min-height: 21px; padding: 3px 7px; font-size: .59rem; }
+
+    .score-panel {
+      position: sticky;
+      top: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(114,157,200,.22);
+      border-radius: 24px;
+      background:
+        radial-gradient(ellipse at 50% 5%, rgba(60,143,156,.12), transparent 18rem),
+        linear-gradient(165deg, rgba(20,33,57,.98), rgba(10,18,34,.98));
+      box-shadow: 0 20px 60px rgba(0,0,0,.22);
+    }
+    .score-top { padding: 20px 20px 0; }
+    .score-label { margin: 0; color: #aab8cd; font-size: .73rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .score-number-row { display: flex; align-items: baseline; gap: 7px; margin-top: 5px; }
+    .score-number { font-size: 3.8rem; font-weight: 850; line-height: 1; letter-spacing: -.065em; }
+    .score-percent { color: var(--teal); font-size: 1.25rem; font-weight: 800; }
+    .score-max { margin: 7px 0 0; color: var(--quiet); font-size: .78rem; }
+
+    .score-track {
+      height: 7px;
+      margin: 17px 0 0;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255,255,255,.09);
+    }
+    .score-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #40cda9, #9df0d8);
+      box-shadow: 0 0 17px rgba(85,224,192,.45);
+      transition: width .5s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .score-status {
+      margin: 15px 20px 0;
+      padding: 11px 12px;
+      border: 1px solid rgba(255,205,115,.25);
+      border-radius: 13px;
+      color: #ffda9a;
+      background: rgba(255,205,115,.07);
+      font-size: .78rem;
+      font-weight: 760;
+      line-height: 1.4;
+    }
+    .score-status.ready { border-color: rgba(85,224,192,.3); color: #95f1d8; background: rgba(85,224,192,.08); }
+    .score-status.minimum { border-color: rgba(121,185,255,.3); color: #acd4ff; background: rgba(121,185,255,.08); }
+    .gate-summary { margin: 10px 20px 0; color: #a8b5c9; font-size: .77rem; line-height: 1.5; }
+    .gate-summary strong { color: #f0c77e; }
+
+    .robot-stage {
+      position: relative;
+      height: clamp(340px, 47vh, 512px);
+      margin: 14px 10px 0;
+      border-radius: 14px;
+      overflow: hidden;
+      isolation: isolate;
+      background: radial-gradient(ellipse at 88% 23%, #f9d7b899, transparent 48%),
+        linear-gradient(155deg,#19283c 4%,#71879e 60%,#273548 83%,#111d31 94%);
+    }
+    .robot-stage::before {
+      position: absolute;
+      z-index: -1;
+      right: 7%;
+      bottom: 31px;
+      left: 7%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(85,224,192,.36), transparent);
+      content: "";
+    }
+    #robot-canvas { display: block; width: 100%; height: calc(100% - 32px); }
+    #robot-canvas { cursor: grab; touch-action: none; }
+    #robot-canvas.dragging { cursor: grabbing; }
+    .robot-fallback { display: none; width: 100%; height: 100%; }
+    .robot-caption { margin: -2px 20px 0; color: #aebbd0; font-size: .77rem; text-align: center; }
+    .robot-caption strong { color: #e9f1fb; }
+    .module-count { color: var(--teal); }
+    .robot-help { position: absolute; bottom: 0; width: 100%; padding: 4px; background: #101b30; color: #c6d4eb; font-size: .65rem; text-align: center; pointer-events: none; }
+
+    .score-divider { height: 1px; margin: 18px 20px; background: var(--line); }
+    .pillar-heading { margin: 0 20px 14px; font-size: .65rem; }
+    .pillar-list { display: grid; gap: 11px; padding: 0 20px 18px; }
+    .pillar-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+    .pillar-title { color: #c4d0e0; font-size: .75rem; }
+    .pillar-value { color: #edf5ff; font-size: .72rem; font-weight: 750; }
+    .pillar-track { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 9px; background: rgba(255,255,255,.08); }
+    .pillar-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #298f8b, #55e0c0); transition: width .4s ease; }
+
+    .enhancement-progress { margin: 0 20px 18px; padding: 13px 12px; border: 1px solid rgba(121,185,255,.15); border-radius: 13px; background: rgba(121,185,255,.035); }
+    .enhancement-heading { display: flex; justify-content: space-between; gap: 8px; color: #c4d2e6; font-size: .69rem; font-weight: 750; }
+    .enhancement-heading span:last-child { color: #9dcaff; font-size: .65rem; white-space: nowrap; }
+    .enhancement-track { height: 4px; margin-top: 9px; overflow: hidden; border-radius: 8px; background: rgba(255,255,255,.08); }
+    .enhancement-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #488bd1, #9dcaff); transition: width .4s ease; }
+    .enhancement-note { margin: 7px 0 0; color: #7889a5; font-size: .65rem; }
+
+    .panel-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 0 20px 20px; }
+    .panel-actions button { min-height: 39px; border-radius: 11px; font-size: .75rem; font-weight: 740; cursor: pointer; }
+    .copy-button { border: 1px solid rgba(85,224,192,.34); color: #98f2dc; background: rgba(85,224,192,.08); }
+    .reset-button { border: 1px solid var(--line); color: #aab6c9; background: rgba(255,255,255,.025); }
+    .panel-actions button:hover { filter: brightness(1.16); }
+
+    .method-note, .source-note {
+      margin: 20px 0 0;
+      color: #75839b;
+      font-size: .74rem;
+      line-height: 1.6;
+    }
+    .method-note { padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.018); }
+    .method-note strong { color: #b7c5d9; }
+    .source-note { padding-top: 18px; border-top: 1px solid var(--line); }
+
+    .toast {
+      position: fixed;
+      z-index: 5;
+      right: 24px;
+      bottom: 24px;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 12px 16px;
+      border: 1px solid rgba(85,224,192,.3);
+      border-radius: 13px;
+      color: #d9fff4;
+      background: #102a2b;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      font-size: .84rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1000px) {
+      .workspace { grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; }
+      .robot-stage { height: 290px; }
+      .score-number { font-size: 3.3rem; }
+    }
+    @media (max-width: 780px) {
+      .shell { padding-top: 18px; }
+      .topbar { margin-bottom: 32px; }
+      .workspace { grid-template-columns: 1fr; }
+      .score-panel { position: relative; top: auto; grid-row: 1; }
+      .robot-stage { height: min(90vw, 415px); }
+      .checklist { grid-row: 2; }
+      .score-top { display: grid; grid-template-columns: 1fr auto; align-items: end; }
+      .score-number-row { grid-column: 1; }
+      .score-max { grid-column: 1; }
+      .score-track { grid-column: 1 / -1; }
+    }
+    @media (max-width: 520px) {
+      .brand { font-size: .68rem; letter-spacing: .08em; }
+      .brand-mark { width: 32px; height: 32px; }
+      .subtle-button { min-height: 36px; padding: 0 10px; font-size: .75rem; }
+      .intro { margin-bottom: 22px; }
+      .legend { gap: 6px; margin: 18px 0 25px; }
+      .legend-chip { font-size: .62rem; }
+      .category summary { grid-template-columns: 38px minmax(0, 1fr) auto 13px; gap: 9px; padding: 12px; }
+      .category-number { width: 36px; height: 36px; }
+      .category-name { font-size: .9rem; }
+      .category-pillar { font-size: .67rem; }
+      .category-stats { min-width: 42px; }
+      .item { grid-template-columns: 20px minmax(0, 1fr); gap: 9px; padding: 12px 10px; }
+      .item-meta { grid-column: 2; flex-direction: row; align-items: center; }
+      .item-description { font-size: .76rem; }
+      .score-panel { border-radius: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> Agent readiness</div>
+      <div class="top-actions">
+        <button class="subtle-button" id="info" type="button" aria-haspopup="dialog" aria-controls="references">ⓘ Info</button>
+        <select class="subtle-button" id="language" aria-label="Idioma">
+          <option value="pt-BR" lang="pt-BR">Português</option>
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+        </select>
+        <button class="subtle-button" id="reset-top" type="button">Reiniciar</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">Da POC à produção</p>
+        <h1 id="page-title">Sua POC está pronta para operar no mundo real?</h1>
+        <p class="intro-copy">Marque o que já está definido. Os itens essenciais formam o percentual do MVP: ao completar todos, você chega a 100%. Os demais são aprimoramentos que fazem o agente evoluir sem diminuir essa nota.</p>
+        <div class="legend" aria-label="Legenda de importância">
+          <span class="legend-chip essential">● Essencial do MVP · conta para os 100%</span>
+          <span class="legend-chip important">● Aprimoramento · não reduz a nota do MVP</span>
+          <span class="legend-chip maturity">● Maturidade · evolução pós-MVP</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="checklist" aria-labelledby="checklist-title">
+          <div class="checklist-heading">
+            <div>
+              <h2 id="checklist-title">Checklist de prontidão</h2>
+              <p>Marque cada capacidade já comprovada para este agente.</p>
+            </div>
+            <span class="live-count" id="live-count" aria-live="polite">0 de 48 itens</span>
+          </div>
+          <div id="categories"></div>
+          <p class="method-note"><strong>Como interpretar:</strong> os itens <em>Essencial MVP</em> somam pontos ponderados por importância e compõem os 100% do MVP mínimo. Aprimoramentos e itens de maturidade aparecem à parte: ajudam a evoluir o agente, mas não diminuem a prontidão do MVP. A avaliação é orientativa, não uma certificação nem uma aprovação de segurança.</p>
+          <p class="source-note">Conteúdo baseado no guia “Da POC à produção” e em <em>Microsoft Learn — Architecting agent solutions: Principles and patterns</em>. Use a avaliação de segurança, privacidade e conformidade da sua organização antes de disponibilizar o agente a usuários reais.</p>
+        </section>
+
+        <aside class="score-panel" aria-label="Painel de prontidão e evolução do agente">
+          <div class="score-top">
+            <p class="score-label">Prontidão do MVP</p>
+            <div class="score-number-row"><span class="score-number" id="score">0</span><span class="score-percent">%</span></div>
+            <p class="score-max" id="points"></p>
+            <div class="score-track" role="progressbar" aria-label="Prontidão do MVP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="score-progress"><div class="score-fill" id="score-fill"></div></div>
+          </div>
+          <div class="score-status" id="score-status" role="status" aria-live="polite">Construindo a base da POC</div>
+          <p class="gate-summary" id="gate-summary"></p>
+
+          <div class="robot-stage" aria-label="Robô 3D que evolui com a pontuação">
+            <canvas id="robot-canvas" role="img" tabindex="0" aria-label="Robô 3D interativo. Arraste para girar, use a roda do mouse para aproximar e clique duas vezes para recentralizar."></canvas>
+            <svg class="robot-fallback" id="robot-fallback" viewBox="0 0 280 250" aria-hidden="true">
+              <defs>
+                <linearGradient id="botBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b7c9dc"/><stop offset="1" stop-color="#526a82"/></linearGradient>
+                <linearGradient id="botAccent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8ff2dc"/><stop offset="1" stop-color="#35aa9d"/></linearGradient>
+                <filter id="botGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <ellipse cx="140" cy="218" rx="72" ry="10" fill="#55e0c0" opacity=".14"/>
+              <g stroke="#263b54" stroke-width="5" stroke-linejoin="round">
+                <path d="M111 64h58l8 40-12 9h-50l-12-9z" fill="url(#botBody)"/>
+                <rect x="95" y="122" width="90" height="62" rx="20" fill="url(#botBody)"/>
+                <path d="M104 180h26l-5 28h-20zM150 180h26l-1 28h-20z" fill="#8ea4b9"/>
+                <path d="M96 128 78 145l10 28 15-6M184 128l18 17-10 28-15-6" fill="#8ea4b9"/>
+                <path d="M117 88h13M150 88h13" stroke="#55e0c0" stroke-width="7" stroke-linecap="round" filter="url(#botGlow)"/>
+                <path d="M124 147h32" stroke="url(#botAccent)" stroke-width="7" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <span class="robot-help">Arraste para girar · roda para zoom · botão direito para mover · duplo clique para recentralizar</span>
+          </div>
+          <p class="robot-caption" id="robot-caption"><strong>Protótipo em exploração</strong><br><span class="module-count">Núcleo inicial · módulos se ativam com sua prontidão</span></p>
+          <button class="subtle-button" id="replay" type="button" hidden style="margin: 10px auto 0">↻ Repetir animação</button>
+
+          <div class="score-divider"></div>
+          <p class="score-label pillar-heading">Peso por pilar · itens essenciais do MVP</p>
+          <div class="pillar-list" id="pillar-list" aria-label="Pontuação por pilar"></div>
+          <div class="enhancement-progress">
+            <div class="enhancement-heading">
+              <span>Aprimoramentos além do MVP</span>
+              <span id="enhancement-count">0/34</span>
+            </div>
+            <div class="enhancement-track" role="progressbar" aria-label="Aprimoramentos pós-MVP concluídos" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="enhancement-progress">
+              <div class="enhancement-fill" id="enhancement-fill"></div>
+            </div>
+            <p class="enhancement-note" id="enhancement-note">Não entram no percentual do MVP.</p>
+          </div>
+          <div class="panel-actions">
+            <button class="copy-button" id="copy-summary" type="button">Copiar resumo</button>
+            <button class="reset-button" id="reset-panel" type="button">Limpar progresso</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <dialog id="references" aria-labelledby="info-title">
+    <h2 id="info-title">Sobre o checklist</h2>
+    <p id="coverage">Os 48 itens do guia “Da POC à produção” estão agrupados em seis categorias. Os blocos 01–02 tratam de propósito e arquitetura; 03–04, de qualidade e operação; 05–06, de confiança, rastreabilidade e transparência.</p>
+    <p id="scoring">Esta calculadora define os 14 essenciais e seus pesos. O percentual é a soma dos pontos essenciais marcados dividida por 80. Os 34 extras não entram nessa conta. Atingir 100% não equivale a uma certificação da Microsoft nem a uma autorização para produção.</p>
+    <p id="scope">Para uma revisão mais ampla, avalie também aquisição, licenças, custos, retorno esperado e limites de contexto. O checklist de arquitetura do Microsoft Learn aborda esses temas em mais detalhe.</p>
+    <h3>Microsoft Learn</h3>
+    <ol lang="en">
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/" target="_blank" rel="noopener noreferrer">Architecting agent solutions: Principles and patterns</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/determine-fit-for-purpose" target="_blank" rel="noopener noreferrer">Determine fit for purpose</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/determine-operability" target="_blank" rel="noopener noreferrer">Determine operability</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/determine-trust" target="_blank" rel="noopener noreferrer">Determine trust, traceability, and transparency</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/search-tool-use-architectures" target="_blank" rel="noopener noreferrer">Agent search and tool use architectures</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/multi-agent-patterns" target="_blank" rel="noopener noreferrer">Multi-agent patterns</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agents/architecture/checklist-agent-architecture" target="_blank" rel="noopener noreferrer">Checklist for initiating agentic architecture discussions</a></li>
+    </ol>
+    <form method="dialog"><button class="subtle-button" autofocus>Fechar</button></form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const categories = [
+      {
+        id: "valor",
+        title: "Valor e escopo claros",
+        pillar: "Adequação ao propósito",
+        items: [
+          { title: "Problema e KPI de sucesso definidos", description: "Sem uma meta mensurável, não há como provar valor nem decidir o go/no-go.", points: 6, level: "essential", gate: true },
+          { title: "Dono de negócio definido", description: "Uma pessoa prioriza, aprova mudanças e responde pelo resultado.", points: 5, level: "essential", gate: true },
+          { title: "Escopo do MVP fechado", description: "Um primeiro release limitado evita atrasos e reduz o risco na estreia.", points: 5, level: "essential", gate: true },
+          { title: "Critérios de saída da POC acordados", description: "Definir sucesso antes evita uma POC sem fim e decisões por impressão.", points: 4, level: "important" },
+          { title: "Linha de base do processo medida", description: "Medir a situação atual permite demonstrar o ganho real do agente.", points: 3, level: "important" },
+          { title: "Tolerância a erro definida", description: "Deixe claro onde o agente decide sozinho e quando precisa de revisão.", points: 3, level: "important" },
+          { title: "IA usada onde agrega valor", description: "Prefira regras fixas quando forem mais simples, baratas e previsíveis.", points: 2, level: "maturity" },
+          { title: "Agente no canal e momento certos", description: "Encontre o usuário no contexto em que o agente será realmente útil.", points: 2, level: "maturity" }
+        ]
+      },
+      {
+        id: "arquitetura",
+        title: "Arquitetura sob medida",
+        pillar: "Adequação ao propósito",
+        items: [
+          { title: "Fluxo mapeado de ponta a ponta", description: "Separar entrada, transformação e saída mostra onde a IA realmente entra.", points: 4, level: "important" },
+          { title: "Fontes de dados validadas", description: "Dados de grounding incompletos ou desatualizados produzem respostas erradas.", points: 5, level: "essential", gate: true },
+          { title: "Host e plataforma escolhidos", description: "O host define orquestração, acesso a modelos e recursos de operação.", points: 3, level: "important" },
+          { title: "Modelo adequado para cada etapa", description: "Equilibre custo, latência e precisão; nem toda etapa exige o maior modelo.", points: 3, level: "important" },
+          { title: "Ferramentas conectadas por interfaces governáveis", description: "MCP e APIs padronizadas favorecem autenticação, auditoria e reuso.", points: 3, level: "important" },
+          { title: "Contratos e payloads tipados", description: "Esquemas entre etapas limitam falhas e facilitam o diagnóstico.", points: 2, level: "maturity" },
+          { title: "Skills reutilizáveis para lógica determinística", description: "Reuso reduz tokens, custo e latência quando a lógica não precisa de IA.", points: 2, level: "maturity" },
+          { title: "Multiagente usado somente se necessário", description: "Prefira orquestração nativa para fluxos internos. Entre plataformas, defina contratos de tarefas e avalie A2A.", points: 2, level: "maturity" }
+        ]
+      },
+      {
+        id: "qualidade",
+        title: "Qualidade medida",
+        pillar: "Operabilidade",
+        items: [
+          { title: "Conjunto de testes com casos realistas", description: "Casos reais mostram como o agente se comporta com usuários de verdade.", points: 5, level: "essential", gate: true },
+          { title: "Métrica de qualidade com meta mínima", description: "Uma meta objetiva transforma “parece bom” em critério de aprovação.", points: 6, level: "essential", gate: true },
+          { title: "Critérios de avaliação claros", description: "Rubricas de correção, relevância e tom tornam os resultados comparáveis.", points: 4, level: "important" },
+          { title: "Casos de borda e adversos cobertos", description: "Inclua perguntas ambíguas, entradas inesperadas e solicitações maliciosas nos testes.", points: 4, level: "important" },
+          { title: "Avaliação automatizada executada a cada mudança", description: "Testes recorrentes ajudam a detectar regressões rapidamente.", points: 4, level: "important" },
+          { title: "Revisão humana amostral realizada", description: "Especialistas validam aspectos que as métricas automáticas não capturam.", points: 3, level: "important" },
+          { title: "Qualidade reavaliada ao mudar modelo ou dados", description: "Mudanças de modelo e dados podem degradar resultados sem aviso.", points: 3, level: "important" },
+          { title: "Feedback de usuários coletado", description: "Sinais de uso real alimentam melhorias contínuas no agente.", points: 2, level: "maturity" }
+        ]
+      },
+      {
+        id: "operacao",
+        title: "Operação confiável",
+        pillar: "Operabilidade",
+        items: [
+          { title: "Observabilidade e telemetria ativas", description: "Visibilidade de uso, erros e custo é necessária para sustentar qualidade.", points: 6, level: "essential", gate: true },
+          { title: "Versionamento e rollback preparados", description: "Permite voltar rapidamente a uma versão estável quando algo quebra.", points: 6, level: "essential", gate: true },
+          { title: "Ambientes de desenvolvimento, teste e produção separados", description: "A separação evita que testes afetem usuários ou dados reais.", points: 5, level: "essential", gate: true },
+          { title: "Limites de API e cotas testados", description: "Throttling sob carga pode derrubar a experiência nos picos de uso.", points: 4, level: "important" },
+          { title: "Resiliência e retries configurados", description: "Falhas de serviços externos não devem travar o fluxo do usuário.", points: 4, level: "important" },
+          { title: "Erros descritivos para diagnóstico", description: "Mensagens úteis ajudam a equipe a diagnosticar e corrigir problemas.", points: 3, level: "important" },
+          { title: "Alertas e monitoramento configurados", description: "O time precisa detectar problemas antes que o usuário os reporte.", points: 3, level: "important" },
+          { title: "Dono operacional e suporte definidos", description: "Alguém responde por incidentes, atualizações e evolução do agente.", points: 4, level: "important" }
+        ]
+      },
+      {
+        id: "seguranca",
+        title: "Segurança e governança",
+        pillar: "Confiança e transparência",
+        items: [
+          { title: "Privilégio mínimo aplicado a ferramentas e MCP", description: "Acesso mínimo reduz o impacto de erros e de uso indevido.", points: 7, level: "essential", gate: true },
+          { title: "Identidade e autenticação configuradas", description: "O agente deve agir com identidade e permissões corretas.", points: 6, level: "essential", gate: true },
+          { title: "Proteção de dados sensíveis definida", description: "Use rótulos de sensibilidade e prevenção de perda de dados (DLP) para proteger informações confidenciais.", points: 7, level: "essential", gate: true },
+          { title: "Defesa contra prompt injection avaliada", description: "Conteúdo externo não deve conseguir sequestrar as instruções do agente.", points: 6, level: "essential", gate: true },
+          { title: "Modelo de ameaças revisado", description: "Mapear fluxos de dados ajuda a identificar fronteiras e ameaças relevantes.", points: 5, level: "important" },
+          { title: "Aprovação humana prevista para ações de alto impacto", description: "Ações críticas ou irreversíveis precisam de uma pessoa no circuito.", points: 5, level: "important" },
+          { title: "Políticas e auditoria centralizadas", description: "Governança no plano de controle ajuda a manter agentes sob as regras.", points: 4, level: "important" },
+          { title: "Conformidade regulatória avaliada", description: "LGPD e normas aplicáveis precisam ser consideradas desde o início.", points: 4, level: "important" }
+        ]
+      },
+      {
+        id: "transparencia",
+        title: "Transparência e rastreio",
+        pillar: "Confiança e transparência",
+        items: [
+          { title: "Logs de ações e decisões registrados", description: "Registros sustentam auditoria, conformidade e troubleshooting.", points: 5, level: "essential", gate: true },
+          { title: "Uso de dados explicado ao usuário", description: "Usuários e administradores sabem onde os dados ficam e como são usados.", points: 4, level: "important" },
+          { title: "Limites do agente comunicados", description: "Deixar claro o que o agente não faz evita uso indevido e frustração.", points: 3, level: "important" },
+          { title: "Fontes citadas quando aplicável", description: "Referências permitem verificar informações e entender as respostas.", points: 3, level: "important" },
+          { title: "Conteúdo gerado por IA identificado", description: "O usuário sabe que interage com IA e pode revisar o resultado.", points: 3, level: "important" },
+          { title: "Canal de feedback e contestação disponível", description: "Usuários conseguem reportar erros e pedir correções com facilidade.", points: 2, level: "maturity" },
+          { title: "Auditorias periódicas planejadas", description: "Revisões regulares ajudam a confirmar que o agente segue dentro das regras.", points: 2, level: "maturity" },
+          { title: "Colaboração entre agentes visível, se houver", description: "Quando agentes cooperam, o usuário acompanha e pode cancelar a execução.", points: 1, level: "maturity" }
+        ]
+      }
+    ];
+
+    const language = document.getElementById("language");
+    const t = (pt,en,es) => language.value === "en" ? en : language.value === "es" ? es : pt;
+    const itemText = {
+      "valor-0": ["Problem and success KPI defined","Set a measurable goal to demonstrate value and decide whether to proceed.","Problema e indicador de éxito definidos","Fija una meta medible para demostrar el valor y decidir si avanzar."],
+      "valor-1": ["Business owner assigned","Someone sets priorities, approves changes and owns the outcome.","Responsable de negocio asignado","Una persona establece prioridades, aprueba cambios y responde por el resultado."],
+      "valor-2": ["MVP scope agreed","Limit the first release to reduce delays and launch risk.","Alcance del MVP acordado","Limita la primera versión para reducir retrasos y riesgos."],
+      "valor-3": ["POC exit criteria agreed","Agree on success upfront to avoid an endless pilot or subjective decisions.","Criterios de salida de la POC acordados","Define el éxito de antemano para evitar pilotos interminables y decisiones subjetivas."],
+      "valor-4": ["Process baseline measured","Measure current performance to quantify the agent’s impact.","Línea base del proceso medida","Mide el rendimiento actual para cuantificar el impacto del agente."],
+      "valor-5": ["Error tolerance defined","Specify when the agent can decide independently and when review is needed.","Tolerancia al error definida","Especifica cuándo puede decidir el agente y cuándo necesita revisión."],
+      "valor-6": ["AI used where it adds value","Prefer fixed rules when they are simpler, cheaper and more predictable.","IA aplicada donde aporta valor","Prefiere reglas fijas cuando sean más simples, económicas y predecibles."],
+      "valor-7": ["Right channel and timing","Reach users where and when they need the agent.","Canal y momento adecuados","Integra el agente donde y cuando lo necesiten los usuarios."],
+      "arquitetura-0": ["End-to-end flow mapped","Separate input, transformation and output to identify where AI is needed.","Flujo completo documentado","Separa entrada, transformación y salida para identificar dónde se necesita IA."],
+      "arquitetura-1": ["Data sources validated","Check that retrieved information is complete, current and relevant.","Fuentes de datos validadas","Verifica que la información recuperada sea completa, actual y pertinente."],
+      "arquitetura-2": ["Host and platform selected","The host determines orchestration, model access and operational capabilities.","Alojamiento y plataforma elegidos","La plataforma determina la orquestación, el acceso a modelos y las funciones operativas."],
+      "arquitetura-3": ["Suitable model for each step","Balance cost, latency and accuracy. Not every step needs the largest model.","Modelo adecuado para cada etapa","Equilibra coste, latencia y precisión. No siempre se necesita el modelo más grande."],
+      "arquitetura-4": ["Governed tool connections","Use MCP or standardized APIs to support authentication, auditing and reuse.","Conexiones de herramientas bajo control","Usa MCP o API estandarizadas para facilitar la autenticación, auditoría y reutilización."],
+      "arquitetura-5": ["Typed contracts and payloads","Validate data schemas between steps to reduce failures and simplify diagnosis.","Contratos y datos tipados","Valida los esquemas entre etapas para reducir fallos y facilitar el diagnóstico."],
+      "arquitetura-6": ["Reusable skills for deterministic logic","Reuse predictable operations to reduce tokens, cost and latency.","Habilidades reutilizables para lógica determinista","Reutiliza operaciones predecibles para reducir tokens, coste y latencia."],
+      "arquitetura-7": ["Multiple agents only when needed","Prefer native orchestration internally. Across platforms, define task contracts and consider A2A.","Varios agentes solo si son necesarios","Prefiere la orquestación nativa interna. Entre plataformas, define contratos de tareas y evalúa A2A."],
+      "qualidade-0": ["Realistic test set","Use real scenarios to measure behavior with actual users.","Pruebas con casos realistas","Usa escenarios reales para medir el comportamiento con usuarios."],
+      "qualidade-1": ["Quality metric with a minimum target","Use a measurable acceptance threshold instead of impressions.","Métrica de calidad con meta mínima","Usa un umbral de aceptación medible en lugar de impresiones."],
+      "qualidade-2": ["Clear evaluation criteria","Use consistent criteria for correctness, relevance and tone.","Criterios de evaluación claros","Aplica criterios uniformes de exactitud, relevancia y tono."],
+      "qualidade-3": ["Edge and adverse cases covered","Include ambiguous questions, unexpected inputs and malicious requests in tests.","Casos límite y adversos cubiertos","Incluye preguntas ambiguas, entradas inesperadas y solicitudes maliciosas en las pruebas."],
+      "qualidade-4": ["Automated evaluation on every change","Run tests regularly to catch regressions early.","Evaluación automática con cada cambio","Ejecuta pruebas periódicas para detectar regresiones a tiempo."],
+      "qualidade-5": ["Sample reviewed by people","Experts check what automated metrics miss.","Revisión humana de una muestra","Los especialistas comprueban lo que las métricas automáticas no detectan."],
+      "qualidade-6": ["Quality reassessed after model or data changes","Check for silent changes in results whenever dependencies change.","Calidad reevaluada al cambiar el modelo o los datos","Comprueba si los cambios afectan a los resultados sin previo aviso."],
+      "qualidade-7": ["User feedback collected","Use feedback from real interactions to improve the agent.","Comentarios de usuarios recopilados","Usa experiencias reales para mejorar el agente."],
+      "operacao-0": ["Observability and telemetry active","Track usage, errors and costs to maintain quality.","Observabilidad y telemetría activas","Supervisa uso, errores y costes para mantener la calidad."],
+      "operacao-1": ["Versioning and rollback ready","Be able to restore a stable release quickly after a failure.","Control de versiones y reversión preparados","Permite volver rápidamente a una versión estable tras un fallo."],
+      "operacao-2": ["Separate development, test and production environments","Keep tests away from real users and production data.","Entornos de desarrollo, pruebas y producción separados","Evita que las pruebas afecten a usuarios y datos reales."],
+      "operacao-3": ["API limits and quotas tested","Verify behavior under peak load and throttling.","Límites y cuotas de API probados","Comprueba el comportamiento ante picos de carga y restricciones de solicitudes."],
+      "operacao-4": ["Resilience and retries configured","Keep user workflows responsive when external services fail.","Resiliencia y reintentos configurados","Evita que los fallos de servicios externos bloqueen al usuario."],
+      "operacao-5": ["Descriptive error messages","Give teams enough context to diagnose and correct failures.","Errores descriptivos","Proporciona al equipo contexto para diagnosticar y corregir fallos."],
+      "operacao-6": ["Alerts and monitoring configured","Detect problems before users report them.","Alertas y supervisión configuradas","Detecta los problemas antes de que los notifiquen los usuarios."],
+      "operacao-7": ["Operations owner and support assigned","Assign responsibility for incidents, updates and improvements.","Responsable operativo y soporte definidos","Asigna la responsabilidad de incidentes, actualizaciones y mejoras."],
+      "seguranca-0": ["Least privilege for tools and MCP","Grant only the permissions needed to limit the impact of mistakes or misuse.","Privilegio mínimo en herramientas y MCP","Concede solo los permisos necesarios para limitar el impacto de errores o usos indebidos."],
+      "seguranca-1": ["Identity and authentication configured","Ensure the agent uses the intended identity and permissions.","Identidad y autenticación configuradas","Verifica que el agente use la identidad y los permisos correctos."],
+      "seguranca-2": ["Sensitive data protection defined","Use sensitivity labels and data loss prevention (DLP) to protect confidential information.","Protección de datos sensibles definida","Usa etiquetas de confidencialidad y prevención de pérdida de datos (DLP)."],
+      "seguranca-3": ["Prompt injection protections assessed","External content must not override agent instructions.","Protección contra inyección de instrucciones evaluada","El contenido externo no debe sustituir las instrucciones del agente."],
+      "seguranca-4": ["Threat model reviewed","Map data flows to identify boundaries and relevant risks.","Modelo de amenazas revisado","Documenta los flujos de datos para identificar límites y riesgos relevantes."],
+      "seguranca-5": ["Human approval for high-impact actions","Require human review for critical or irreversible actions.","Aprobación humana para acciones de alto impacto","Exige revisión humana en acciones críticas o irreversibles."],
+      "seguranca-6": ["Centralized policies and auditing","Apply consistent governance through the control plane.","Políticas y auditoría centralizadas","Aplica reglas uniformes desde el plano de control."],
+      "seguranca-7": ["Regulatory compliance assessed","Consider applicable laws, including Brazil’s LGPD, and industry rules from the outset.","Cumplimiento normativo evaluado","Considera desde el inicio las leyes aplicables, como la LGPD brasileña, y las normas sectoriales."],
+      "transparencia-0": ["Actions and decisions logged","Retain records for audits, compliance and troubleshooting.","Acciones y decisiones registradas","Conserva registros para auditorías, cumplimiento y diagnóstico."],
+      "transparencia-1": ["Data use explained","Users and administrators know where data is stored and how it is used.","Uso de datos explicado","Usuarios y administradores saben dónde se almacenan los datos y cómo se usan."],
+      "transparencia-2": ["Agent limitations communicated","Explain what the agent cannot do to prevent misuse and frustration.","Límites del agente comunicados","Explica qué no puede hacer para evitar usos indebidos y frustración."],
+      "transparencia-3": ["Sources cited where applicable","Let users verify information and understand responses.","Fuentes citadas cuando corresponde","Permite verificar la información y entender las respuestas."],
+      "transparencia-4": ["AI-generated content identified","Tell users they are interacting with AI so they can review results.","Contenido generado por IA identificado","Indica que se interactúa con IA para que los usuarios revisen los resultados."],
+      "transparencia-5": ["Feedback and appeal channel available","Make it easy to report errors and request corrections.","Canal de comentarios y reclamaciones disponible","Facilita la notificación de errores y la solicitud de correcciones."],
+      "transparencia-6": ["Periodic audits planned","Check regularly that the agent still follows the rules.","Auditorías periódicas previstas","Comprueba regularmente que el agente siga cumpliendo las reglas."],
+      "transparencia-7": ["Agent collaboration visible when applicable","Let users follow and cancel work shared between agents.","Colaboración entre agentes visible cuando corresponda","Permite al usuario seguir y cancelar el trabajo entre agentes."]
+    };
+    const categoryText = {
+      valor:["Value and scope","Valor y alcance"], arquitetura:["Fit-for-purpose architecture","Arquitectura a medida"],
+      qualidade:["Measured quality","Calidad medida"], operacao:["Reliable operations","Operación fiable"],
+      seguranca:["Security and governance","Seguridad y gobernanza"], transparencia:["Transparency and traceability","Transparencia y trazabilidad"]
+    };
+    const pillarText = {
+      valor:["Fit for purpose","Adecuación al propósito"], operacao:["Operability","Operabilidad"],
+      confianca:["Trust, traceability and transparency","Confianza, trazabilidad y transparencia"]
+    };
+    const levelClasses = { essential: "essential", important: "important", maturity: "maturity" };
+    const storageKey = "agents-poc-production-readiness-v1";
+    const allItems = categories.flatMap(category => category.items.map((item, index) => ({
+      ...item, categoryId: category.id, key: `${category.id}-${index}`
+    })));
+    const mvpItems = allItems.filter(item => item.gate);
+    const enhancementItems = allItems.filter(item => !item.gate);
+    const maxMvpPoints = mvpItems.reduce((sum, item) => sum + item.points, 0);
+    const maxEnhancementPoints = enhancementItems.reduce((sum, item) => sum + item.points, 0);
+    const pillars = [
+      { id: "valor", title: "Adequação ao propósito", categories: ["valor", "arquitetura"] },
+      { id: "operacao", title: "Operabilidade", categories: ["qualidade", "operacao"] },
+      { id: "confianca", title: "Confiança e transparência", categories: ["seguranca", "transparencia"] }
+    ];
+    let completed = loadProgress();
+    let robotScene = null;
+    let robotParts = [];
+    let pendingRobotPulse = false;
+    let toastTimer;
+
+    function loadProgress() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        return new Set(Array.isArray(stored) ? stored.filter(key => allItems.some(item => item.key === key)) : []);
+      } catch (error) {
+        console.warn("Não foi possível carregar o progresso salvo.", error);
+        return new Set();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...completed]));
+      } catch (error) {
+        console.warn("Não foi possível salvar o progresso neste navegador.", error);
+      }
+    }
+
+    const staticText = [
+      ["title","Production readiness — AI agents","Preparación para producción — Agentes de IA"],
+      ["#reset-top","Reset","Reiniciar"],[".eyebrow","From POC to production","De la POC a producción"],
+      ["#page-title","Is your POC ready for the real world?","¿Está tu POC lista para el mundo real?"],
+      [".intro-copy","Check what is already in place. Complete every essential item to reach 100% of the MVP. Improvements are scored separately.","Marca lo que ya está definido. Completa todos los elementos esenciales para alcanzar el 100 % del MVP. Las mejoras se puntúan por separado."],
+      [".legend-chip.essential","● MVP essential · counts toward 100%","● Esencial del MVP · cuenta para el 100 %"],
+      [".legend-chip.important","● Improvement · separate score","● Mejora · puntuación independiente"],
+      [".legend-chip.maturity","● Maturity · beyond the MVP","● Madurez · evolución posterior al MVP"],
+      ["#checklist-title","Readiness checklist","Lista de preparación"],
+      [".checklist-heading p","Check each capability demonstrated by this agent.","Marca cada capacidad comprobada para este agente."],
+      [".method-note","<strong>How to read your score:</strong> Only weighted <em>MVP essentials</em> count toward 100% of the MVP. Improvements and maturity are tracked separately. This is guidance, not certification or security approval.","<strong>Cómo interpretar el resultado:</strong> Solo los <em>esenciales del MVP</em> ponderados cuentan para el 100 % del MVP. Las mejoras y la madurez se miden aparte. Es una orientación, no una certificación ni una aprobación de seguridad."],
+      [".source-note","Based on “Da POC à produção” and <em>Microsoft Learn — Architecting agent solutions: Principles and patterns</em>. See Info for sources. Complete your organization’s security, privacy and compliance reviews before production.","Basado en «Da POC à produção» y <em>Microsoft Learn — Architecting agent solutions: Principles and patterns</em>. Consulta las fuentes en Info. Antes de producción, realiza las revisiones de seguridad, privacidad y cumplimiento de tu organización."],
+      [".score-top .score-label","MVP readiness","Preparación del MVP"],
+      [".robot-help","Drag to rotate · scroll to zoom · right-drag to pan · double-click to reset","Arrastra para girar · rueda para ampliar · botón derecho para mover · doble clic para centrar"],
+      ["#replay","↻ Replay animation","↻ Repetir animación"],
+      [".pillar-heading","Weight by pillar · MVP essentials","Peso por pilar · esenciales del MVP"],
+      [".enhancement-heading span","Beyond the MVP","Mejoras adicionales"],
+      ["#enhancement-note","Excluded from the MVP percentage.","No afectan al porcentaje del MVP."],
+      ["#copy-summary","Copy summary","Copiar resumen"],["#reset-panel","Clear progress","Borrar progreso"],
+      ["#info-title","About this checklist","Sobre esta lista"],
+      ["#coverage","The 48 items from “Da POC à produção” are grouped into six categories. Sections 01–02 cover purpose and architecture, 03–04 quality and operations, and 05–06 trust, traceability and transparency.","Los 48 elementos de «Da POC à produção» se agrupan en seis categorías. Los bloques 01–02 cubren propósito y arquitectura; 03–04, calidad y operación; 05–06, confianza, trazabilidad y transparencia."],
+      ["#scoring","This calculator defines the 14 essentials and their weights. The percentage is the sum of checked essential points divided by 80. The 34 extras are separate. A score of 100% is not Microsoft certification or production approval.","Esta calculadora define los 14 esenciales y sus pesos. El porcentaje se calcula dividiendo los puntos esenciales marcados entre 80. Los 34 extras quedan aparte. El 100 % no implica certificación de Microsoft ni autorización para producción."],
+      ["#scope","For a broader review, also assess procurement, licensing, costs, expected returns and context limits. The Microsoft Learn architecture checklist covers these in more detail.","Para una revisión más amplia, considera también adquisición, licencias, costes, retorno previsto y límites de contexto. La lista de arquitectura de Microsoft Learn cubre estos temas con más detalle."],
+      ["#references button","Close","Cerrar"],
+      ["#language","Language","Idioma","aria-label"],[".legend","Priority key","Leyenda de prioridades","aria-label"],
+      [".score-panel","Agent readiness and progress","Preparación y progreso del agente","aria-label"],
+      ["#score-progress","MVP readiness","Preparación del MVP","aria-label"],
+      [".robot-stage","3D agent progress","Progreso del agente 3D","aria-label"],
+      ["#robot-canvas","Interactive 3D robot. Arrow keys rotate, +/- zoom, Home resets.","Robot 3D interactivo. Flechas para girar, +/- para ampliar, Inicio para centrar.","aria-label"],
+      ["#pillar-list","Score by pillar","Puntos por pilar","aria-label"],
+      ["#enhancement-progress","Completed improvements","Mejoras completadas","aria-label"]
+    ].map(([selector,en,es,attribute]) => {
+      const node = document.querySelector(selector);
+      const pt = attribute ? node.getAttribute(attribute) : node.innerHTML;
+      return () => {
+        if (attribute) node.setAttribute(attribute,t(pt,en,es));
+        else node.innerHTML=t(pt,en,es);
+      };
+    });
+    function localize() {
+      document.documentElement.lang=language.value;
+      staticText.forEach(apply=>apply());
+      renderCategories();
+      renderPillars();
+      updateDashboard();
+    }
+    function renderCategories() {
+      const container = document.getElementById("categories");
+      const expanded = new Set([...container.querySelectorAll("details[open]")].map(el=>el.dataset.category));
+      if (!container.childElementCount) expanded.add(categories[0].id);
+      const levelLabels = {essential:t("Essencial MVP","MVP essential","Esencial MVP"),important:t("Aprimoramento","Improvement","Mejora"),maturity:t("Maturidade","Maturity","Madurez")};
+      container.innerHTML = categories.map((category, categoryIndex) => {
+        const group=pillars.find(p=>p.categories.includes(category.id));
+        const categoryItems = category.items.map((item, itemIndex) => {
+          const key = `${category.id}-${itemIndex}`;
+          const [en,descEn,es,descEs]=itemText[key];
+          const title=escapeHTML(t(item.title,en,es));
+          return `<label class="item">
+            <input type="checkbox" data-key="${key}" ${completed.has(key) ? "checked" : ""}>
+            <span class="item-copy">
+              <span class="item-title">${title}</span>
+              <span class="item-description">${escapeHTML(t(item.description,descEn,descEs))}</span>
+            </span>
+            <span class="item-meta">
+              <span class="points">${item.gate ? "MVP " : "Extra "}+${item.points} pts</span>
+              <span class="priority ${levelClasses[item.level]}">${levelLabels[item.level]}</span>
+            </span>
+          </label>`;
+        }).join("");
+        const points = category.items.filter(item => item.gate).reduce((sum, item) => sum + item.points, 0);
+        return `<details class="category" ${expanded.has(category.id) ? "open" : ""} data-category="${category.id}">
+          <summary>
+            <span class="category-number">${String(categoryIndex + 1).padStart(2, "0")}</span>
+            <span><span class="category-name">${t(category.title,...categoryText[category.id])}</span><span class="category-pillar">${t(category.pillar,...pillarText[group.id])}</span></span>
+            <span class="category-stats"><span class="category-fraction" data-fraction="${category.id}">0/8</span><span class="category-points">MVP · ${points} pts</span></span>
+          </summary>
+          <div class="items">${categoryItems}</div>
+        </details>`;
+      }).join("");
+      container.onchange = event => {
+        const input = event.target.closest('input[type="checkbox"][data-key]');
+        if (!input) return;
+        if (input.checked) completed.add(input.dataset.key);
+        else completed.delete(input.dataset.key);
+        saveProgress();
+        updateDashboard();
+        if (input.checked) triggerRobotPulse();
+      };
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function getScore() {
+      const mvpEarned = mvpItems.reduce((sum, item) => sum + (completed.has(item.key) ? item.points : 0), 0);
+      const enhancementEarned = enhancementItems.reduce((sum, item) => sum + (completed.has(item.key) ? item.points : 0), 0);
+      return {
+        mvpEarned,
+        mvpPercent: Math.round(mvpEarned / maxMvpPoints * 100),
+        enhancementEarned,
+        enhancementPercent: Math.round(enhancementEarned / maxEnhancementPoints * 100)
+      };
+    }
+
+    function getStatus(percent) {
+      if (percent === 100) return { text: t("100% do MVP atingido","MVP 100% complete","MVP completado al 100 %"), className: "ready" };
+      if (percent >= 75) return { text: t("MVP quase pronto · faltam itens essenciais","Almost ready · essentials pending","Casi listo · faltan elementos esenciales"), className: "minimum" };
+      if (percent >= 40) return { text: t("MVP em validação","Validating the MVP","MVP en validación"), className: "" };
+      return { text: t("Construindo a base do MVP","Building the MVP foundation","Construyendo la base del MVP"), className: "" };
+    }
+
+    function updateDashboard() {
+      const { mvpEarned, mvpPercent, enhancementEarned, enhancementPercent } = getScore();
+      const pendingMvpItems = mvpItems.filter(item => !completed.has(item.key));
+      const completedEnhancements = enhancementItems.filter(item => completed.has(item.key)).length;
+      const checkedCount = completed.size;
+      const status = getStatus(mvpPercent);
+      document.getElementById("score").textContent = mvpPercent;
+      document.getElementById("points").textContent = `${mvpEarned}/${maxMvpPoints} ${t("pontos essenciais","essential points","puntos esenciales")}`;
+      document.getElementById("score-fill").style.width = `${mvpPercent}%`;
+      document.getElementById("score-progress").setAttribute("aria-valuenow", String(mvpPercent));
+      document.getElementById("score-status").textContent = status.text;
+      document.getElementById("score-status").className = `score-status ${status.className}`;
+      document.getElementById("live-count").textContent = `${checkedCount}/${allItems.length} ${t("itens","items","elementos")}`;
+      const gateSummary = document.getElementById("gate-summary");
+      gateSummary.innerHTML = pendingMvpItems.length
+        ? `<strong>${t("Essenciais pendentes","Pending essentials","Esenciales pendientes")}: ${pendingMvpItems.length}/${mvpItems.length}</strong> · ${t("Peso indicado em cada item","Each item shows its weight","Cada elemento indica su peso")}`
+        : t("Todos os essenciais concluídos. Os extras não alteram a nota.","All essentials complete. Extras do not affect the score.","Todos los esenciales completados. Los extras no afectan a la puntuación.");
+      document.getElementById("enhancement-count").textContent = `${completedEnhancements}/${enhancementItems.length} · ${enhancementEarned}/${maxEnhancementPoints} pts`;
+      document.getElementById("enhancement-fill").style.width = `${enhancementPercent}%`;
+      document.getElementById("enhancement-progress").setAttribute("aria-valuenow", String(enhancementPercent));
+
+      categories.forEach(category => {
+        const items = category.items.map((item, index) => ({ ...item, key: `${category.id}-${index}` }));
+        const done = items.filter(item => completed.has(item.key));
+        const fraction = document.querySelector(`[data-fraction="${category.id}"]`);
+        if (fraction) fraction.textContent = `${done.length}/${items.length}`;
+      });
+      updatePillars();
+      updateRobot(mvpPercent, enhancementPercent);
+    }
+
+    function renderPillars() {
+      const list = document.getElementById("pillar-list");
+      list.innerHTML = pillars.map(group => {
+        const items = mvpItems.filter(item => group.categories.includes(item.categoryId));
+        const possible = items.reduce((sum, item) => sum + item.points, 0);
+        return `<div class="pillar-row" data-pillar="${group.id}">
+          <span class="pillar-title">${t(group.title,...pillarText[group.id])}</span><span class="pillar-value">0/${possible}</span>
+          <span class="pillar-track"><span class="pillar-fill"></span></span>
+        </div>`;
+      }).join("");
+      updatePillars();
+    }
+
+    function updatePillars() {
+      const list = document.getElementById("pillar-list");
+      pillars.forEach(group => {
+        const row = list.querySelector(`[data-pillar="${group.id}"]`);
+        const items = mvpItems.filter(item => group.categories.includes(item.categoryId));
+        const possible = items.reduce((sum, item) => sum + item.points, 0);
+        const earned = items.reduce((sum, item) => sum + (completed.has(item.key) ? item.points : 0), 0);
+        row.querySelector(".pillar-value").textContent = `${earned}/${possible}`;
+        row.querySelector(".pillar-fill").style.width = `${earned / possible * 100}%`;
+      });
+    }
+
+    function updateRobot(mvpPercent, enhancementPercent, animateReveal = true) {
+      const visualProgress = mvpPercent;
+      const captions = [
+        t("Chassi em montagem","Assembling the chassis","Montando el chasis"),
+        t("Estrutura ganhando forma","Frame taking shape","Estructura en formación"),
+        t("Agente em validação","Validating the agent","Agente en validación"),
+        t("MVP tomando forma","MVP taking shape","MVP en construcción"),
+        t("Validação final","Final validation","Validación final"),
+        t("MVP concluído · missão cumprida","MVP complete · mission accomplished","MVP completado · misión cumplida")
+      ];
+      const title = captions[Math.floor(mvpPercent/20)];
+      const detail = `MVP ${mvpPercent}% · ${t("aprimoramentos","improvements","mejoras")} ${enhancementPercent}%`;
+      document.getElementById("robot-caption").innerHTML = `<strong>${title}</strong><br><span class="module-count">${detail} · ${robotParts.filter(part => part.at <= visualProgress).length} ${t("peças","parts","piezas")}</span>`;
+      document.getElementById("replay").hidden = !robotScene || mvpPercent !== 100;
+      const fallback = document.getElementById("robot-fallback");
+      if (robotScene) {
+        const now = performance.now();
+        robotParts.forEach(part => {
+          const reveal = visualProgress >= part.at;
+          if (reveal && !part.object.visible) {
+            part.object.visible = true;
+            part.object.scale.copy(part.baseScale).multiplyScalar(animateReveal ? .035 : 1);
+            part.revealStartedAt = animateReveal ? now : null;
+          } else if (!reveal && part.object.visible) {
+            part.object.visible = false;
+            part.object.position.copy(part.rest);
+            part.object.scale.copy(part.baseScale);
+            part.revealStartedAt = null;
+            part.object.material.emissive.copy(part.baseColor);
+            if (part.object.material.emissiveIntensity !== undefined) {
+              part.object.material.emissiveIntensity = part.baseEmissive;
+            }
+          }
+        });
+        if (robotScene.visualProgress !== visualProgress) {
+          robotScene.visualProgress = visualProgress;
+          if (mvpPercent === 100) robotScene.launch(animateReveal);
+          else robotScene.launchTime = null;
+        }
+        const extraCount = enhancementItems.filter(item => completed.has(item.key)).length;
+        robotScene.extras.forEach((light,i) => { light.visible = i < extraCount; });
+        robotScene.core.material.emissiveIntensity = .45 + (visualProgress / 100) * 2.4;
+        robotScene.visor.material.emissiveIntensity = 3 + (visualProgress / 100) * 2.6;
+        robotScene.rimLight.intensity = 9 + (visualProgress / 100) * 20;
+      } else {
+        fallback.style.display = "block";
+      }
+    }
+
+    function triggerRobotPulse() {
+      if (!robotScene) {
+        pendingRobotPulse = true;
+        return;
+      }
+      robotScene.pulseStartedAt = performance.now();
+      robotScene.pulseRing.visible = true;
+      robotScene.sparkles.visible = true;
+    }
+
+    function resetProgress() {
+      if (!completed.size || !window.confirm(t("Limpar todos os itens marcados e reiniciar a pontuação?","Clear all selections and reset the score?","¿Borrar todas las selecciones y reiniciar la puntuación?"))) return;
+      completed.clear();
+      saveProgress();
+      document.querySelectorAll('#categories input[type="checkbox"]').forEach(input => { input.checked = false; });
+      updateDashboard();
+      showToast(t("Progresso reiniciado.","Progress cleared.","Progreso reiniciado."));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
+    }
+
+    async function copySummary() {
+      const { mvpEarned, mvpPercent, enhancementEarned, enhancementPercent } = getScore();
+      const status = getStatus(mvpPercent).text;
+      const text = `${document.querySelector(".score-top .score-label").textContent}: ${mvpPercent}% (${mvpEarned}/${maxMvpPoints} pts)\n${status}\n${document.querySelector(".enhancement-heading span").textContent}: ${enhancementPercent}% (${enhancementEarned}/${maxEnhancementPoints} pts)\n${document.getElementById("live-count").textContent}\n\n${document.getElementById("scoring").textContent}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(t("Resumo copiado.","Summary copied.","Resumen copiado."));
+      } catch (error) {
+        console.warn("Não foi possível copiar o resumo.", error);
+        showToast(t("Não foi possível copiar. Verifique a permissão do navegador.","Could not copy. Check browser permissions.","No se pudo copiar. Revisa los permisos del navegador."));
+      }
+    }
+
+    document.getElementById("reset-top").addEventListener("click", resetProgress);
+    document.getElementById("reset-panel").addEventListener("click", resetProgress);
+    document.getElementById("copy-summary").addEventListener("click", copySummary);
+    document.getElementById("info").onclick=()=>document.getElementById("references").showModal();
+    document.getElementById("replay").onclick=()=>robotScene.launch(true);
+    const localeKey=storageKey+"-language";
+    try {
+      const saved=localStorage.getItem(localeKey);
+      if (Array.from(language.options).some(option=>option.value===saved)) language.value=saved;
+    } catch (error) { console.warn("Language storage unavailable",error); }
+    language.onchange=()=>{
+      localize();
+      try { localStorage.setItem(localeKey,language.value); }
+      catch (error) { console.warn("Language storage unavailable",error); }
+    };
+    localize();
+
+    async function initializeRobot() {
+      const canvas = document.getElementById("robot-canvas");
+      try {
+        const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        const scene = new THREE.Scene();
+        const studio = new THREE.Scene();
+        for (const [x,y,z,w,h] of [[-4,3,3,2,6],[4,2,1,1,5],[0,5,-2,6,2]]) {
+          const softbox = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+            new THREE.MeshBasicMaterial({ color: new THREE.Color(4,4.4,5) }));
+          softbox.position.set(x,y,z);
+          softbox.lookAt(0,0,0);
+          studio.add(softbox);
+        }
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(studio, .04).texture;
+        pmrem.dispose();
+        studio.children.forEach(light => { light.geometry.dispose(); light.material.dispose(); });
+        const camera = new THREE.PerspectiveCamera(32, canvas.clientWidth / canvas.clientHeight, .1, 100);
+        camera.position.set(0, .08, 7.15);
+        const root = new THREE.Group();
+        scene.add(root);
+        scene.add(new THREE.HemisphereLight(0xc8eaff, 0x17233b, 1.8));
+        scene.add(new THREE.AmbientLight(0x9ab8dc, .65));
+        const keyLight = new THREE.DirectionalLight(0xffdbb4, 4.8);
+        keyLight.position.set(4, 5.5, 3);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(1536, 1536);
+        keyLight.shadow.camera.left = -3;
+        keyLight.shadow.camera.right = 3;
+        keyLight.shadow.camera.top = 4;
+        keyLight.shadow.camera.bottom = -3;
+        keyLight.shadow.bias = -.00025;
+        keyLight.shadow.normalBias = .035;
+        keyLight.shadow.radius = 4;
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0x79aaff, 2.4);
+        fillLight.position.set(-4, 1.5, 4);
+        scene.add(fillLight);
+        const rimLight = new THREE.PointLight(0xffb567, 17, 9);
+        rimLight.position.set(2.6, 1.6, -2.2);
+        scene.add(rimLight);
+        const topLight = new THREE.PointLight(0x78a9ff, 8, 8);
+        topLight.position.set(-1.3, 3.4, -1.5);
+        scene.add(topLight);
+        const coreLight = new THREE.PointLight(0x299eff, 1, 1.6);
+        coreLight.position.set(0, 1.23, .51);
+        scene.add(coreLight);
+
+        const paint = document.createElement("canvas");
+        paint.width = paint.height = 512;
+        const ctx = paint.getContext("2d");
+        ctx.fillStyle = "#eee";
+        ctx.fillRect(0,0,512,512);
+        let seed = 71;
+        const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        for (let i=0; i<16000; i++) {
+          ctx.fillStyle = i%3 ? "#201b1755" : "#ffffffbb";
+          ctx.fillRect(random()*512, random()*512, random()*3, random()*2);
+        }
+        for (let i=0;i<580;i++) {
+          ctx.fillStyle = i%2 ? "#181c2499" : "#61514288";
+          const x=random()*512, y=random()*512;
+          for (let j=0;j<9;j++) ctx.fillRect(x+random()*13,y+random()*9,random()*5,random()*3);
+        }
+        for (let i=0; i<420; i++) {
+          const x=random()*512, y=random()*512;
+          ctx.strokeStyle = i%2 ? "#1f222675" : "#ffffffdb";
+          ctx.beginPath();
+          ctx.moveTo(x,y);
+          ctx.lineTo(x+random()*36,y+random()*12);
+          ctx.stroke();
+        }
+        const wear = new THREE.CanvasTexture(paint);
+        wear.wrapS = wear.wrapT = THREE.RepeatWrapping;
+        wear.repeat.set(2,2);
+        const metal = (color, metalness=.58, roughness=.46) => new THREE.MeshStandardMaterial({
+          color, metalness, roughness, map: wear, bumpMap: wear, bumpScale: .0012, flatShading: true
+        });
+        const shell = metal(0x526075), shellLight = metal(0xc9c5b9,.45), dark = metal(0x202733);
+        const red = metal(0xbd251b,.35), steel = metal(0x9099a3,.8,.29), black = metal(0x0d1016,.25);
+        const glow = new THREE.MeshStandardMaterial({ color: 0xa8eaff, emissive: 0x009dff, emissiveIntensity: 3 });
+        const amber = new THREE.MeshStandardMaterial({ color: 0xffcf78, emissive: 0x9a5d19, emissiveIntensity: .9, metalness: .25, roughness: .22 });
+        const addPart = (geometry, material, position, scale = [1,1,1], at = 0, rotation = [0,0,0]) => {
+          const mesh = new THREE.Mesh(geometry, at ? material.clone() : material);
+          mesh.position.set(...position);
+          mesh.scale.set(...scale);
+          mesh.rotation.set(...rotation);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          root.add(mesh);
+          if (at > 0) {
+            mesh.visible = false;
+            robotParts.push({
+              object: mesh,
+              at,
+              rest: mesh.position.clone(),
+              offset: new THREE.Vector3(position[0]*.88,position[1]*.42,position[2]<0 ? -.7 : .82),
+              baseScale: new THREE.Vector3(...scale),
+              baseEmissive: mesh.material.emissiveIntensity || 0,
+              revealStartedAt: null,
+              baseColor: mesh.material.emissive.clone()
+            });
+          }
+          return mesh;
+        };
+        const ring = (radius, tube) => new THREE.TorusGeometry(radius,tube,8,48);
+        const plates = new Map();
+        function plate(mat,x,y,z,w,h,d,tilt=0,at=0,pitch=0) {
+          const key = `${w}:${h}:${d}`;
+          if (!plates.has(key)) {
+            const bevel = Math.min(w,h,d)*.12;
+            const a = w/2-bevel, b = h/2-bevel, c = Math.min(a,b)*.45;
+            const outline = [[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]];
+            const shape = new THREE.Shape(outline.map(([u,v]) => new THREE.Vector2(u,v)));
+            const geo = new THREE.ExtrudeGeometry(shape,{depth:d-2*bevel,bevelThickness:bevel,
+              bevelSize:bevel,bevelSegments:1});
+            geo.center();
+            plates.set(key,geo);
+          }
+          return addPart(plates.get(key),mat,[x,y,z],[1,1,1],at,[pitch,0,tilt]);
+        }
+        const drum = new THREE.CylinderGeometry(1,1,1,16);
+        function axle(mat,x,y,z,r,length,angle=0) {
+          return addPart(drum,mat,[x,y,z],[r,length,r],0,[0,0,angle]);
+        }
+        const marking = document.createElement("canvas");
+        marking.width=256; marking.height=128;
+        const ink=marking.getContext("2d");
+        ink.fillStyle="#ede6d8";
+        ink.font="bold 116px monospace";
+        ink.textAlign="center";
+        ink.fillText("01",128,106);
+        const stencil = new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(marking),alphaTest:.5});
+        const badge = new THREE.PlaneGeometry(.31,.15);
+        const bolt = new THREE.CylinderGeometry(.014,.014,.014,6);
+        const boltAt = (x,y,z,at) => addPart(bolt,black,[x,y,z],[1,1,1],at,[Math.PI/2,0,0]);
+        const arms = [], legs = [], jets = [];
+        const body = new THREE.Group();
+        const torso = new THREE.Group();
+        const helmet = new THREE.Group();
+        helmet.position.set(0,1.04,0);
+        function pivot(x,y,z) {
+          const group = new THREE.Group();
+          group.position.set(x,y,z);
+          root.add(group);
+          return group;
+        }
+        function collectAfter(group) {
+          for (const child of root.children.slice(root.children.indexOf(group)+1)) group.attach(child);
+        }
+
+        // Helmet, recessed optical strip and overlapping breastplates.
+        plate(black,0,1.205,.03,.41,.33,.42);
+        plate(shellLight,0,1.34,.04,.48,.19,.49,0,45,.24);
+        plate(shell,0,1.395,.05,.19,.11,.44,0,65,.22);
+        plate(black,0,1.247,.262,.435,.094,.094);
+        const visor=plate(glow,0,1.24,.316,.366,.028,.025);
+        const halo = document.createElement("canvas");
+        halo.width=halo.height=128;
+        const brush=halo.getContext("2d");
+        const gradient=brush.createRadialGradient(64,64,0,64,64,64);
+        gradient.addColorStop(0,"#55ccff");
+        gradient.addColorStop(.45,"#008aff99");
+        gradient.addColorStop(1,"#0066ff00");
+        brush.fillStyle=gradient;
+        brush.fillRect(0,0,128,128);
+        const visorGlow=new THREE.Sprite(new THREE.SpriteMaterial({
+          map:new THREE.CanvasTexture(halo), blending:THREE.AdditiveBlending, depthWrite:false
+        }));
+        visorGlow.scale.set(.62,.153,1);
+        visorGlow.position.set(0,1.24,.34);
+        root.add(visorGlow);
+        plate(shell,0,1.127,.265,.17,.117,.105);
+        for (let i=-1;i<=1;i++) plate(black,i*.038,1.12,.32,.014,.068,.012);
+        addPart(drum,dark,[-.135,1.498,-.086],[.011,.32,.011],65,[0,0,.095]);
+        axle(steel,0,1.04,0,.159,.22);
+        for (const child of [...root.children]) helmet.attach(child);
+        root.add(helmet);
+        plate(black,0,.706,0,.44,.66,.44);
+        axle(steel,0,.866,0,.116,1.4,Math.PI/2);
+        for (const s of [-1,1]) {
+          axle(steel,s*.326,.627,.04,.045,.637,-s*.54);
+          for (let i=0;i<4;i++) plate(dark,s*.211,.46+i*.104,.135,.33,.048,.223,-s*.16);
+        }
+        plate(dark,0,.706,0,1.15,.66,.63,0,30);
+        plate(shell,0,.885,.027,1.29,.344,.68,0,35);
+        plate(shellLight,0,.768,.37,.416,.405,.206,0,40,.2);
+        plate(shell,0,.496,.33,.326,.207,.15,0,40,-.17);
+        const core=plate(glow,0,.624,.472,.145,.016,.018,0,40);
+        for (let i=0;i<4;i++) axle(i%2?dark:black,0,.115+i*.077,0,.294+i*.021,.071);
+        plate(shell,0,.032,0,.851,.29,.57);
+        plate(shellLight,0,-.028,.308,.252,.312,.132,0,20,-.2);
+        plate(dark,0,.725,-.38,.82,.651,.255,0,30);
+        for (let i=0;i<6;i++) plate(steel,0,.535+i*.074,-.516,.49,.027,.033,0,35);
+        for (const s of [-1,1]) {
+          const joint = (x,y,z,r,width) => {
+            axle(black,s*x,y,z,r,width,Math.PI/2);
+            axle(steel,s*(x+width/2),y,z,r*.74,.034,Math.PI/2);
+            axle(dark,s*(x+width/2+.021),y,z,r*.47,.024,Math.PI/2);
+          };
+          const earStart = root.children.length;
+          joint(.207,1.22,.032,.099,.09);
+          plate(shell,s*.156,1.135,.221,.102,.14,.094,s*.26);
+          for (const child of root.children.slice(earStart)) helmet.attach(child);
+          plate(shellLight,s*.435,.85,.326,.398,.292,.232,-s*.22,55);
+          plate(black,s*.45,.832,.448,.24,.116,.046,-s*.22,55);
+          plate(amber,s*.45,.832,.474,.157,.024,.018,-s*.22,55);
+          plate(shell,s*.362,.57,.325,.236,.32,.109,-s*.48,50);
+          plate(glow,s*.284,.549,.39,.019,.196,.02,-s*.48,50);
+          plate(red,s*.408,1.054,-.058,.316,.074,.36,-s*.1,85);
+          plate(steel,s*.253,.235,.185,.081,.32,.1,-s*.28);
+          plate(shell,s*.398,.018,.257,.202,.204,.144,-s*.13,20);
+          plate(shell,s*.32,.772,-.519,.178,.61,.161,0,54);
+          plate(amber,s*.32,.966,-.606,.112,.031,.016,0,54);
+
+          joint(.78,.872,0,.183,.35);
+          plate(shell,s*.843,.93,0,.473,.45,.557,-s*.21,70);
+          plate(red,s*.858,.924,.254,.452,.415,.226,-s*.21,90);
+          addPart(badge,stencil,[s*.858,.93,.37],[1,1,1],100,[0,0,-s*.21]);
+          plate(shellLight,s*1.067,.896,.113,.145,.361,.47,-s*.21,80);
+          plate(dark,s*.85,1.144,-.075,.354,.121,.538,-s*.18,85);
+          plate(red,s*.865,1.184,.083,.296,.068,.335,-s*.18,100);
+          const shoulder = pivot(s*.78,.872,0);
+          axle(steel,s*.887,.582,0,.092,.592,s*.313);
+          plate(steel,s*.891,.548,0,.313,.394,.331,-s*.253,25);
+          plate(dark,s*.9,.545,.181,.215,.302,.065,-s*.253,25);
+          for (let j=0;j<3;j++) plate(black,s*.893,.48+j*.06,.22,.129,.025,.021,0,25);
+          joint(.971,.308,.032,.152,.318);
+          const elbow = pivot(s*.971,.308,.032);
+          axle(steel,s*.99,.054,.105,.084,.543).rotation.x=-.27;
+          plate(shell,s*1.003,.055,.113,.355,.455,.42,s*.065,15,-.23);
+          plate(shellLight,s*1.003,.092,.316,.263,.346,.082,s*.065,60,-.23);
+          plate(red,s*1.155,.08,.163,.097,.394,.375,s*.065,75,-.23);
+          plate(amber,s*1.013,.165,.355,.13,.019,.021,0,75);
+          axle(black,s*.99,-.204,.178,.119,.181);
+          plate(dark,s*.986,-.308,.207,.246,.197,.245);
+          for (let j=0;j<4;j++) {
+            const x=s*(.887+j*.064);
+            plate(steel,x,-.347,.325,.057,.105,.071);
+            plate(black,x,-.422,.274,.057,.104,.135,0,0,.45);
+          }
+          plate(shell,s*.862,-.32,.27,.086,.175,.104,s*.43);
+          for (const k of [-1,1]) boltAt(s*.988+k*.079,.087,.365,60);
+          collectAfter(elbow);
+          collectAfter(shoulder);
+          arms.push({shoulder,elbow,side:s});
+
+          for (const k of [-1,1]) {
+            boltAt(s*.86+k*.135,.807,.37,90);
+            boltAt(s*.142,.774+k*.1,.48+k*.02,40);
+          }
+          const hip = pivot(s*.352,-.143,0);
+          joint(.352,-.143,0,.184,.389);
+          axle(steel,s*.418,-.337,0,.118,.534,s*.245);
+          plate(dark,s*.418,-.337,0,.419,.481,.442,s*.245,10);
+          plate(shell,s*.427,-.323,.205,.359,.417,.17,s*.245,20);
+          plate(steel,s*.575,-.309,.025,.155,.384,.425,s*.245,45);
+          plate(shellLight,s*.416,-.354,.292,.184,.334,.062,s*.245,65);
+          for (const k of [-1,1]) boltAt(s*.422+k*.098,-.325,.294,20);
+          const knee = pivot(s*.49,-.633,.053);
+          joint(.49,-.633,.053,.192,.43);
+          plate(red,s*.49,-.666,.225,.36,.354,.233,s*.133,35);
+          plate(shellLight,s*.49,-.662,.351,.153,.285,.046,s*.133,70);
+          plate(black,s*.548,-.965,-.024,.18,.524,.19,s*.146);
+          axle(steel,s*.645,-.991,.063,.043,.579,s*.146);
+          plate(shell,s*.564,-1.066,.11,.381,.426,.327,s*.146,5);
+          plate(dark,s*.735,-1.008,-.023,.14,.417,.37,s*.146,40);
+          plate(steel,s*.552,-1.067,.281,.21,.292,.059,s*.146,80);
+          for (let j=0;j<3;j++) plate(black,s*.565,-1.011-j*.054,.277,.154,.022,.021,0,5);
+          const ankle = pivot(s*.61,-1.294,.012);
+          joint(.61,-1.294,.012,.143,.397);
+          axle(steel,s*.61,-1.394,.012,.094,.152);
+          plate(black,s*.622,-1.491,.107,.572,.139,.814);
+          plate(shell,s*.622,-1.397,.108,.54,.209,.732,0,5);
+          plate(dark,s*.622,-1.378,.352,.483,.216,.314,0,10,.32);
+          plate(steel,s*.622,-1.368,.387,.334,.18,.29,0,90,.32);
+          collectAfter(ankle);
+          collectAfter(knee);
+          collectAfter(hip);
+          body.add(hip);
+          legs.push({hip,knee,ankle,side:s});
+
+          const x = s*.537;
+          plate(dark,x,.696,-.449,.293,.683,.308,0,100);
+          addPart(drum,steel,[x,.352,-.449],[.152,.185,.152],100);
+          addPart(drum,glow,[x,.258,-.449],[.135,.032,.135],100);
+          const jet = new THREE.Group();
+          jet.position.set(x,.245,-.449);
+          for (const [radius,length,color] of [[.19,2.65,0x009dff],[.115,2.1,0xf0ffff]]) {
+            const flame = new THREE.Mesh(new THREE.CylinderGeometry(radius,.002,length,18),
+              new THREE.MeshBasicMaterial({color,transparent:true,opacity:.88,blending:THREE.AdditiveBlending,depthWrite:false}));
+            flame.position.y=-length/2;
+            jet.add(flame);
+          }
+          const light = new THREE.PointLight(0x008aff,0,1.8);
+          light.position.copy(jet.position);
+          root.add(light);
+          jets.push({jet,light});
+          root.add(jet);
+        }
+        for (const child of [...root.children]) torso.add(child);
+        torso.attach(coreLight);
+        body.add(torso);
+        root.add(body);
+        const wave = new THREE.Mesh(new THREE.RingGeometry(.92,1,64),
+          new THREE.MeshBasicMaterial({color:0x9eefff,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+        wave.rotation.x=-Math.PI/2;
+        wave.position.y=-1.54;
+        root.add(wave);
+        for (const part of robotParts) part.rest.copy(part.object.position);
+        const extras = enhancementItems.map((_,index) => {
+          const angle = (index+.5)*Math.PI*2/enhancementItems.length;
+          const light = plate(glow,1.31*Math.sin(angle),-1.548,.66*Math.cos(angle),.15,.018,.05);
+          light.rotation.y = angle;
+          return light;
+        });
+        const pulseMaterial = new THREE.MeshBasicMaterial({ color: 0x81dcff, transparent: true, opacity: 0, depthWrite: false });
+        const pulseRing = new THREE.Mesh(ring(.34,.022), pulseMaterial);
+        pulseRing.position.set(0,.624,.5);
+        pulseRing.scale.set(1.55,1.25,1);
+        pulseRing.visible = false;
+        root.add(pulseRing);
+        const sparkCount = 22;
+        const sparkDirections = Array.from({ length: sparkCount }, (_, index) => {
+          const angle = index * 2.399963;
+          const vertical = ((index * 7) % sparkCount) / (sparkCount - 1) * 2 - 1;
+          const horizontal = Math.sqrt(1 - vertical * vertical);
+          return new THREE.Vector3(Math.cos(angle) * horizontal, vertical, Math.sin(angle) * horizontal);
+        });
+        const sparkGeometry = new THREE.BufferGeometry();
+        sparkGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(sparkCount * 3), 3));
+        const sparkMaterial = new THREE.PointsMaterial({ color: 0xaaffed, size: .075, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false });
+        const sparkles = new THREE.Points(sparkGeometry, sparkMaterial);
+        sparkles.visible = false;
+        root.add(sparkles);
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(80,80), new THREE.ShadowMaterial({ color: 0x020714, opacity: .22 }));
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -1.58;
+        floor.receiveShadow = true;
+        scene.add(floor);
+        const shadowCanvas = document.createElement("canvas");
+        shadowCanvas.width = 128;
+        shadowCanvas.height = 128;
+        const shadowContext = shadowCanvas.getContext("2d");
+        const softShadow = shadowContext.createRadialGradient(64,64,5,64,64,62);
+        softShadow.addColorStop(0,"rgba(1,7,17,.42)");
+        softShadow.addColorStop(.42,"rgba(1,7,17,.21)");
+        softShadow.addColorStop(1,"rgba(1,7,17,0)");
+        shadowContext.fillStyle = softShadow;
+        shadowContext.fillRect(0,0,128,128);
+        const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+        const softShadowMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.4,1.9),
+          new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, opacity: .92 })
+        );
+        softShadowMesh.rotation.x = -Math.PI / 2;
+        softShadowMesh.position.set(0,-1.56,0);
+        root.add(softShadowMesh);
+        const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(1.15,64), new THREE.MeshBasicMaterial({ color: 0x35b9aa, transparent: true, opacity: .08, depthWrite: false }));
+        floorGlow.rotation.x = -Math.PI / 2;
+        floorGlow.position.set(0,-1.565,0);
+        floorGlow.scale.set(1.7,.72,1);
+        root.add(floorGlow);
+        root.position.y = .08;
+        const cameraTarget = new THREE.Vector3(0,0,0);
+        const home = { yaw: -.39, pitch: .035, distance: 6.55 };
+        let framing = 0;
+        const cameraControls = { ...home, drag: null };
+        const updateCamera = () => {
+          const horizontal = Math.cos(cameraControls.pitch) * cameraControls.distance;
+          camera.position.set(
+            cameraTarget.x + Math.sin(cameraControls.yaw) * horizontal,
+            cameraTarget.y + Math.sin(cameraControls.pitch) * cameraControls.distance,
+            cameraTarget.z + Math.cos(cameraControls.yaw) * horizontal
+          );
+          camera.position.y += framing;
+          camera.lookAt(cameraTarget.x,cameraTarget.y+framing,cameraTarget.z);
+        };
+        updateCamera();
+        canvas.addEventListener("pointerdown", event => {
+          if (![0,1,2].includes(event.button)) return;
+          cameraControls.drag = {
+            x: event.clientX,
+            y: event.clientY,
+            pan: event.button !== 0 || event.shiftKey
+          };
+          canvas.classList.add("dragging");
+          canvas.setPointerCapture(event.pointerId);
+        });
+        canvas.addEventListener("pointermove", event => {
+          if (!cameraControls.drag) return;
+          const dx = event.clientX - cameraControls.drag.x;
+          const dy = event.clientY - cameraControls.drag.y;
+          cameraControls.drag.x = event.clientX;
+          cameraControls.drag.y = event.clientY;
+          if (cameraControls.drag.pan) {
+            const unit = 2 * cameraControls.distance * Math.tan(camera.fov * Math.PI / 360) / canvas.clientHeight;
+            cameraTarget.addScaledVector(new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion), -dx * unit);
+            cameraTarget.addScaledVector(new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion), dy * unit);
+          } else {
+            cameraControls.yaw -= dx * .008;
+            cameraControls.pitch = THREE.MathUtils.clamp(cameraControls.pitch + dy * .007, -.58, .58);
+          }
+          updateCamera();
+        });
+        const releaseDrag = event => {
+          cameraControls.drag = null;
+          canvas.classList.remove("dragging");
+          if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+        };
+        canvas.addEventListener("pointerup", releaseDrag);
+        canvas.addEventListener("pointercancel", releaseDrag);
+        canvas.addEventListener("contextmenu", event => event.preventDefault());
+        canvas.addEventListener("wheel", event => {
+          event.preventDefault();
+          cameraControls.distance = THREE.MathUtils.clamp(
+            cameraControls.distance * Math.exp(event.deltaY * .001),
+            2.35,
+            10.5
+          );
+          updateCamera();
+        }, { passive: false });
+        canvas.addEventListener("dblclick", () => {
+          Object.assign(cameraControls, home);
+          cameraTarget.set(0,0,0);
+          updateCamera();
+        });
+        canvas.addEventListener("keydown", event => {
+          const step = .12;
+          if (event.key === "ArrowLeft") cameraControls.yaw += step;
+          else if (event.key === "ArrowRight") cameraControls.yaw -= step;
+          else if (event.key === "ArrowUp") cameraControls.pitch = THREE.MathUtils.clamp(cameraControls.pitch + step, -.58, .58);
+          else if (event.key === "ArrowDown") cameraControls.pitch = THREE.MathUtils.clamp(cameraControls.pitch - step, -.58, .58);
+          else if (event.key === "+" || event.key === "=") cameraControls.distance = Math.max(2.35, cameraControls.distance - .35);
+          else if (event.key === "-") cameraControls.distance = Math.min(10.5, cameraControls.distance + .35);
+          else if (event.key === "Home") {
+            Object.assign(cameraControls, home);
+            cameraTarget.set(0,0,0);
+          } else return;
+          event.preventDefault();
+          updateCamera();
+        });
+        function launch(animate) {
+          const play = animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          robotScene.launchTime = performance.now() + (play ? 750 : -6000);
+          if (play) {
+            Object.assign(cameraControls,home,{pitch:.16});
+            cameraTarget.set(0,0,0);
+            updateCamera();
+            canvas.scrollIntoView({block:"nearest",behavior:"instant"});
+          }
+        }
+        function animateLanding(now) {
+          const elapsed = robotScene.launchTime === null ? -1 : (now-robotScene.launchTime)/1000;
+          const ease = (a,b) => THREE.MathUtils.smoothstep(elapsed,a,b);
+          const load = ease(0,.82)-ease(1.08,1.55);
+          const landing = ease(3.02,3.52);
+          const crouch = load + landing;
+          const flight = ease(1.22,2.28)-ease(2.41,3.52);
+          const thrust = ease(.85,1.44)-ease(2.45,2.98);
+          const impact = ease(3.43,3.55)-ease(3.55,3.98);
+          const offset = -.47*landing - .12*load + .65*flight;
+          if (framing !== offset) {
+            framing = offset;
+            updateCamera();
+          }
+          // Follow the planted thigh's vertical travel as the knee bends.
+          body.position.y = flight*4.4 - .49*(1-Math.cos(1.62*crouch)) - .053*Math.sin(1.62*crouch);
+          torso.rotation.x = load*.57 + landing*1.065 + impact*.018 - thrust*.095;
+          helmet.rotation.x = -torso.rotation.x*.8 + impact*.14;
+          for (const {hip,knee,ankle,side} of legs) {
+            const rear = side < 0;
+            hip.rotation.x = (rear ? -.1 : -1.62)*crouch - (rear ? .15 : .49)*flight;
+            knee.rotation.x = (rear ? 1.92 : 1.62)*crouch + .57*flight;
+            ankle.rotation.x = rear ? -.27*crouch - .86*Math.sin(Math.PI*crouch) : 0;
+          }
+          for (const {shoulder,elbow,side} of arms) {
+            const planted = side < 0;
+            shoulder.rotation.x = -.65*load + (planted ? -.91 : .16)*landing + .39*thrust;
+            shoulder.rotation.z = side*(.25*load + (planted ? -.2 : .46)*landing + .18*flight);
+            elbow.rotation.x = -.78*load - (planted ? .09 : 1.04)*landing - .17*thrust;
+          }
+          for (const {jet,light} of jets) {
+            light.intensity = 3*thrust;
+            jet.visible = thrust>0;
+            jet.rotation.x=-torso.rotation.x;
+            jet.scale.y=thrust*(.93+.07*Math.sin(now*.066));
+          }
+          wave.visible = elapsed>3.42 && elapsed<4.18;
+          wave.scale.setScalar(.15+ease(3.42,4.18)*2.25);
+          wave.material.opacity=.87*(1-ease(3.42,4.18));
+          softShadowMesh.material.opacity=.92*(1-flight);
+        }
+        robotScene = {
+          renderer, scene, camera, root, core, visor, rimLight, coreLight, extras, launch, launchTime:null,
+          pulseRing, pulseMaterial, sparkles, sparkMaterial, sparkDirections,
+          pulseStartedAt: 0, cameraControls, cameraTarget
+        };
+
+        const resize = () => {
+          const width = Math.max(1, canvas.clientWidth);
+          const height = Math.max(1, canvas.clientHeight);
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+        };
+        if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+        else window.addEventListener("resize", resize);
+        document.getElementById("robot-fallback").style.display = "none";
+        const animate = () => {
+          if (!canvas.isConnected) return;
+          requestAnimationFrame(animate);
+          const now = performance.now();
+          const time = now * .001;
+          animateLanding(now);
+          root.rotation.y = Math.sin(time * .32) * .055;
+          root.position.y = -.015;
+          let pulseBoost = 0;
+          if (robotScene.pulseStartedAt) {
+            const progress = Math.min(1, (now - robotScene.pulseStartedAt) / 620);
+            pulseRing.scale.set(1.55 + progress * 2.3, 1.25 + progress * 1.9, 1);
+            pulseMaterial.opacity = (1 - progress) * .9;
+            sparkMaterial.opacity = 1 - progress;
+            const positions = sparkGeometry.attributes.position;
+            sparkDirections.forEach((direction, index) => {
+              const distance = .18 + progress * (.45 + (index % 5) * .1);
+              positions.setXYZ(index, direction.x * distance, .624 + direction.y * distance, .5 + direction.z * distance);
+            });
+            positions.needsUpdate = true;
+            pulseBoost = (1 - progress) * 16;
+            if (progress === 1) {
+              pulseRing.visible = false;
+              sparkles.visible = false;
+              robotScene.pulseStartedAt = 0;
+              pulseRing.scale.set(1.55,1.25,1);
+            }
+          }
+          robotParts.forEach(part => {
+            if (part.revealStartedAt !== null) {
+              const progress = Math.min(1, (now - part.revealStartedAt) / 1050);
+              const scale = Math.min(1,progress*4);
+              part.object.position.copy(part.rest).addScaledVector(part.offset,1-THREE.MathUtils.smootherstep(progress,0,.78));
+              part.object.scale.copy(part.baseScale).multiplyScalar(scale);
+              const flash = Math.sin(progress * Math.PI);
+              part.object.material.emissive.copy(part.baseColor).lerp(glow.emissive, flash);
+              part.object.material.emissiveIntensity = part.baseEmissive + flash * 2.5;
+              if (progress === 1) {
+                part.object.scale.copy(part.baseScale);
+                part.revealStartedAt = null;
+                part.object.material.emissive.copy(part.baseColor);
+                part.object.material.emissiveIntensity = part.baseEmissive;
+              }
+            }
+          });
+          coreLight.intensity = .047 + Math.sin(time * 2.2) * .01 + pulseBoost * .025;
+          renderer.render(scene, camera);
+        };
+        const { mvpPercent, enhancementPercent } = getScore();
+        updateRobot(mvpPercent, enhancementPercent, false);
+        animate();
+        if (pendingRobotPulse) {
+          pendingRobotPulse = false;
+          triggerRobotPulse();
+        }
+      } catch (error) {
+        console.warn("O modelo 3D não pôde ser carregado; usando ilustração alternativa.", error);
+        canvas.style.display = "none";
+        document.getElementById("robot-fallback").style.display = "block";
+      }
+    }
+
+    initializeRobot();
+  </script>
+</body>
+</html>
