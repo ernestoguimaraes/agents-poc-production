@@ -1186,13 +1186,20 @@
         const wear = new THREE.CanvasTexture(paint);
         wear.wrapS = wear.wrapT = THREE.RepeatWrapping;
         wear.repeat.set(2,2);
-        const metal = (color, metalness=.58, roughness=.46) => new THREE.MeshStandardMaterial({
-          color, metalness, roughness, map: wear, bumpMap: wear, bumpScale: .0012, flatShading: true
+        const metal = (color, metalness=.58, roughness=.32) => new THREE.MeshPhysicalMaterial({
+          color, metalness, roughness, map: wear, bumpMap: wear, bumpScale: .0016,
+          envMapIntensity: 1.35, clearcoat: .72, clearcoatRoughness: .22, flatShading: false
         });
-        const shell = metal(0x526075), shellLight = metal(0xc9c5b9,.45), dark = metal(0x202733);
-        const red = metal(0xbd251b,.35), steel = metal(0x9099a3,.8,.29), black = metal(0x0d1016,.25);
-        const glow = new THREE.MeshStandardMaterial({ color: 0xa8eaff, emissive: 0x009dff, emissiveIntensity: 3 });
-        const amber = new THREE.MeshStandardMaterial({ color: 0xffcf78, emissive: 0x9a5d19, emissiveIntensity: .9, metalness: .25, roughness: .22 });
+        const shell = metal(0x8795a8,.66,.25), shellLight = metal(0xe9edf4,.42,.18), dark = metal(0x171d29,.72,.24);
+        const red = metal(0xa81725,.38,.2), steel = metal(0xa7b2c2,.9,.19), black = metal(0x090d14,.34,.19);
+        const glow = new THREE.MeshPhysicalMaterial({
+          color: 0xbdeeff, emissive: 0x008eff, emissiveIntensity: 3.8,
+          roughness: .12, metalness: .1, clearcoat: 1
+        });
+        const amber = new THREE.MeshPhysicalMaterial({
+          color: 0xffcf78, emissive: 0x9a5d19, emissiveIntensity: 1.1,
+          metalness: .3, roughness: .16, clearcoat: .9
+        });
         const addPart = (geometry, material, position, scale = [1,1,1], at = 0, rotation = [0,0,0]) => {
           const mesh = new THREE.Mesh(geometry, at ? material.clone() : material);
           mesh.position.set(...position);
@@ -1226,13 +1233,13 @@
             const outline = [[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],[a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]];
             const shape = new THREE.Shape(outline.map(([u,v]) => new THREE.Vector2(u,v)));
             const geo = new THREE.ExtrudeGeometry(shape,{depth:d-2*bevel,bevelThickness:bevel,
-              bevelSize:bevel,bevelSegments:1});
+              bevelSize:bevel,bevelSegments:2, curveSegments:3});
             geo.center();
             plates.set(key,geo);
           }
           return addPart(plates.get(key),mat,[x,y,z],[1,1,1],at,[pitch,0,tilt]);
         }
-        const drum = new THREE.CylinderGeometry(1,1,1,16);
+        const drum = new THREE.CylinderGeometry(1,1,1,24);
         function axle(mat,x,y,z,r,length,angle=0) {
           return addPart(drum,mat,[x,y,z],[r,length,r],0,[0,0,angle]);
         }
@@ -1245,8 +1252,11 @@
         ink.fillText("01",128,106);
         const stencil = new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(marking),alphaTest:.5});
         const badge = new THREE.PlaneGeometry(.31,.15);
-        const bolt = new THREE.CylinderGeometry(.014,.014,.014,6);
+        const bolt = new THREE.CylinderGeometry(.014,.014,.014,8);
         const boltAt = (x,y,z,at) => addPart(bolt,black,[x,y,z],[1,1,1],at,[Math.PI/2,0,0]);
+        const collar = (x,y,z,r,at=0) => addPart(
+          new THREE.TorusGeometry(r,r*.08,8,28),steel,[x,y,z],[1,1,1],at,[0,Math.PI/2,0]
+        );
         const arms = [], legs = [], jets = [];
         const body = new THREE.Group();
         const torso = new THREE.Group();
@@ -1264,11 +1274,14 @@
 
         // Helmet, recessed optical strip and overlapping breastplates.
         plate(black,0,1.205,.03,.41,.33,.42);
-        plate(shellLight,0,1.34,.04,.48,.19,.49,0,45,.24);
-        plate(shell,0,1.395,.05,.19,.11,.44,0,65,.22);
-        plate(red,0,1.42,.09,.19,.08,.36,0,85,.22);
-        plate(black,0,1.247,.262,.435,.094,.094);
-        const visor=plate(glow,0,1.24,.316,.366,.028,.025);
+        plate(shell,0,1.315,.02,.42,.28,.5,0,10,.12);
+        plate(shellLight,0,1.36,.06,.46,.14,.5,0,35,.21);
+        plate(red,0,1.425,.092,.18,.075,.37,0,70,.24);
+        plate(black,0,1.275,.255,.37,.12,.09,0,15);
+        plate(glow,0,1.275,.313,.32,.024,.022,0,25);
+        plate(shellLight,-.17,1.36,.2,.12,.24,.19,-.22,45,-.08);
+        plate(shellLight,.17,1.36,.2,.12,.24,.19,.22,45,-.08);
+        const visor=plate(glow,0,1.24,.318,.36,.022,.025,0,0);
         const halo = document.createElement("canvas");
         halo.width=halo.height=128;
         const brush=halo.getContext("2d");
@@ -1281,51 +1294,60 @@
         const visorGlow=new THREE.Sprite(new THREE.SpriteMaterial({
           map:new THREE.CanvasTexture(halo), blending:THREE.AdditiveBlending, depthWrite:false
         }));
-        visorGlow.scale.set(.62,.153,1);
-        visorGlow.position.set(0,1.24,.34);
+        visorGlow.scale.set(.58,.12,1);
+        visorGlow.position.set(0,1.265,.35);
         root.add(visorGlow);
-        plate(shell,0,1.127,.265,.17,.117,.105);
+        plate(shell,0,1.105,.265,.21,.12,.11,0,40);
+        plate(red,0,1.05,.31,.12,.08,.07,0,70);
         plate(shellLight,0,1.163,.32,.27,.11,.07,0,55,-.12);
         for (const s of [-1,1]) {
           plate(shellLight,s*.225,1.25,.18,.09,.25,.23,-s*.18,50);
           plate(red,s*.186,1.34,.24,.1,.1,.15,-s*.25,80);
         }
-        for (let i=-1;i<=1;i++) plate(black,i*.038,1.12,.32,.014,.068,.012);
+        for (let i=-1;i<=1;i++) plate(black,i*.038,1.105,.33,.013,.06,.012,0,30);
         addPart(drum,dark,[-.135,1.498,-.086],[.011,.32,.011],65,[0,0,.095]);
-        axle(steel,0,1.04,0,.159,.22);
+        axle(steel,0,1.04,0,.145,.22);
+        collar(0,1.055,0,.14,25);
         for (const child of [...root.children]) helmet.attach(child);
         root.add(helmet);
-        plate(black,0,.706,0,.44,.66,.44);
-        axle(steel,0,.866,0,.116,1.4,Math.PI/2);
+        plate(black,0,.69,0,.39,.71,.38);
+        axle(steel,0,.866,0,.095,1.16,Math.PI/2);
         for (const s of [-1,1]) {
-          axle(steel,s*.326,.627,.04,.045,.637,-s*.54);
-          for (let i=0;i<4;i++) plate(dark,s*.211,.46+i*.104,.135,.33,.048,.223,-s*.16);
+          axle(steel,s*.31,.627,.04,.035,.58,-s*.54);
+          for (let i=0;i<4;i++) plate(dark,s*.205,.46+i*.104,.135,.23,.045,.19,-s*.16);
         }
-        plate(dark,0,.706,0,1.15,.66,.63,0,30);
-        plate(shell,0,.885,.027,1.29,.344,.68,0,35);
-        plate(shellLight,0,.768,.37,.416,.405,.206,0,40,.2);
-        plate(black,0,.82,.49,.5,.105,.07,0,50);
-        plate(glow,0,.83,.532,.43,.028,.025,0,55);
-        plate(shell,0,.496,.33,.326,.207,.15,0,40,-.17);
+        plate(dark,0,.69,0,.98,.66,.52,0,20);
+        plate(shell,0,.89,.02,1.02,.3,.52,0,28);
+        for (const s of [-1,1]) {
+          plate(shellLight,s*.22,.77,.43,.49,.38,.11,s*.42,36,.04);
+          plate(red,s*.24,.89,.33,.34,.19,.08,s*.38,52,-.05);
+          plate(shell,s*.36,.57,.3,.22,.34,.09,s*.55,55,-.1);
+          plate(black,s*.49,.7,.18,.12,.38,.16,s*.28,30);
+        }
+        plate(black,0,.84,.49,.46,.105,.07,0,48);
+        plate(glow,0,.84,.532,.39,.026,.025,0,52);
+        plate(shell,0,.48,.32,.46,.21,.15,0,34,-.17);
+        plate(red,0,.39,.28,.2,.08,.08,0,60);
         const core=plate(glow,0,.624,.472,.145,.016,.018,0,40);
-        for (let i=0;i<4;i++) axle(i%2?dark:black,0,.115+i*.077,0,.294+i*.021,.071);
-        plate(shell,0,.032,0,.851,.29,.57);
-        plate(shellLight,0,-.028,.308,.252,.312,.132,0,20,-.2);
-        plate(dark,0,.725,-.38,.82,.651,.255,0,30);
+        for (let i=0;i<4;i++) axle(i%2?dark:black,0,.115+i*.077,0,.27+i*.018,.071);
+        plate(shell,0,.018,0,.7,.27,.48,0,12);
+        plate(shellLight,0,-.03,.29,.28,.28,.13,0,20,-.2);
+        plate(dark,0,.7,-.36,.66,.62,.23,0,24);
         for (let i=0;i<6;i++) plate(steel,0,.535+i*.074,-.516,.49,.027,.033,0,35);
         for (const s of [-1,1]) {
           const joint = (x,y,z,r,width) => {
             axle(black,s*x,y,z,r,width,Math.PI/2);
             axle(steel,s*(x+width/2),y,z,r*.74,.034,Math.PI/2);
             axle(dark,s*(x+width/2+.021),y,z,r*.47,.024,Math.PI/2);
+            collar(s*(x+width/2+.045),y,z,r*.62,25);
           };
           const earStart = root.children.length;
           joint(.207,1.22,.032,.099,.09);
           plate(shell,s*.156,1.135,.221,.102,.14,.094,s*.26);
           for (const child of root.children.slice(earStart)) helmet.attach(child);
-          plate(shellLight,s*.435,.85,.326,.398,.292,.232,-s*.22,55);
-          plate(shellLight,s*.44,.72,.44,.28,.22,.07,-s*.4,65);
-          plate(red,s*.31,.93,.445,.22,.09,.07,-s*.32,75);
+          plate(shellLight,s*.42,.85,.32,.34,.26,.22,-s*.34,55);
+          plate(shellLight,s*.44,.7,.43,.25,.2,.07,-s*.48,65);
+          plate(red,s*.3,.93,.43,.2,.085,.07,-s*.4,75);
           plate(black,s*.45,.832,.448,.24,.116,.046,-s*.22,55);
           plate(amber,s*.45,.832,.474,.157,.024,.018,-s*.22,55);
           plate(shell,s*.362,.57,.325,.236,.32,.109,-s*.48,50);
@@ -1336,28 +1358,28 @@
           plate(shell,s*.32,.772,-.519,.178,.61,.161,0,54);
           plate(amber,s*.32,.966,-.606,.112,.031,.016,0,54);
 
-          joint(.78,.872,0,.183,.35);
-          plate(shell,s*.843,.93,0,.473,.45,.557,-s*.21,70);
-          plate(red,s*.858,.924,.254,.452,.415,.226,-s*.21,90);
-          addPart(badge,stencil,[s*.858,.93,.37],[1,1,1],100,[0,0,-s*.21]);
-          plate(shellLight,s*1.067,.896,.113,.145,.361,.47,-s*.21,80);
-          plate(dark,s*.85,1.144,-.075,.354,.121,.538,-s*.18,85);
-          plate(red,s*.865,1.184,.083,.296,.068,.335,-s*.18,100);
-          plate(black,s*.84,1.2,.15,.25,.035,.28,-s*.18,85);
+          joint(.72,.872,0,.15,.32);
+          plate(shell,s*.785,.93,0,.38,.39,.48,-s*.26,65);
+          plate(red,s*.8,.925,.225,.34,.35,.2,-s*.26,85);
+          addPart(badge,stencil,[s*.81,.92,.345],[1,1,1],100,[0,0,-s*.26]);
+          plate(shellLight,s*.99,.89,.1,.12,.31,.4,-s*.26,75);
+          plate(dark,s*.78,1.13,-.07,.31,.095,.46,-s*.23,80);
+          plate(red,s*.79,1.175,.075,.25,.055,.29,-s*.23,96);
+          plate(black,s*.77,1.19,.14,.21,.03,.24,-s*.23,82);
           const shoulder = pivot(s*.78,.872,0);
-          axle(steel,s*.887,.582,0,.092,.592,s*.313);
-          plate(steel,s*.891,.548,0,.313,.394,.331,-s*.253,25);
-          plate(dark,s*.9,.545,.181,.215,.302,.065,-s*.253,25);
-          for (let j=0;j<3;j++) plate(black,s*.893,.48+j*.06,.22,.129,.025,.021,0,25);
-          joint(.971,.308,.032,.152,.318);
-          const elbow = pivot(s*.971,.308,.032);
-          axle(steel,s*.99,.054,.105,.084,.543).rotation.x=-.27;
-          plate(shell,s*1.003,.055,.113,.355,.455,.42,s*.065,15,-.23);
-          plate(shellLight,s*1.003,.092,.316,.263,.346,.082,s*.065,60,-.23);
-          plate(black,s*1.003,.085,.365,.15,.24,.035,s*.065,65,-.23);
-          plate(red,s*1.003,.09,.39,.09,.2,.03,s*.065,80,-.23);
-          plate(red,s*1.155,.08,.163,.097,.394,.375,s*.065,75,-.23);
-          plate(amber,s*1.013,.165,.355,.13,.019,.021,0,75);
+          axle(steel,s*.86,.582,0,.07,.55,s*.25);
+          plate(steel,s*.86,.56,0,.255,.37,.29,-s*.22,20);
+          plate(dark,s*.87,.54,.16,.18,.28,.06,-s*.22,20);
+          for (let j=0;j<3;j++) plate(black,s*.875,.48+j*.055,.21,.1,.021,.02,0,22);
+          joint(.9,.308,.032,.13,.27);
+          const elbow = pivot(s*.9,.308,.032);
+          axle(steel,s*.95,.048,.105,.064,.5).rotation.x=-.27;
+          plate(shell,s*.955,.05,.105,.29,.41,.35,s*.065,15,-.23);
+          plate(shellLight,s*.955,.085,.3,.2,.3,.072,s*.065,55,-.23);
+          plate(black,s*.955,.08,.35,.12,.22,.03,s*.065,62,-.23);
+          plate(red,s*.955,.09,.375,.075,.19,.03,s*.065,78,-.23);
+          plate(red,s*1.085,.08,.155,.08,.34,.31,s*.065,72,-.23);
+          plate(amber,s*.96,.16,.34,.1,.017,.02,0,72);
           axle(black,s*.99,-.204,.178,.119,.181);
           plate(dark,s*.986,-.308,.207,.246,.197,.245);
           for (let j=0;j<4;j++) {
@@ -1377,31 +1399,32 @@
           }
           const hip = pivot(s*.352,-.143,0);
           joint(.352,-.143,0,.184,.389);
-          axle(steel,s*.418,-.337,0,.118,.534,s*.245);
-          plate(dark,s*.418,-.337,0,.419,.481,.442,s*.245,10);
-          plate(shell,s*.427,-.323,.205,.359,.417,.17,s*.245,20);
-          plate(steel,s*.575,-.309,.025,.155,.384,.425,s*.245,45);
-          plate(shellLight,s*.416,-.354,.292,.184,.334,.062,s*.245,65);
-          plate(red,s*.417,-.35,.33,.095,.25,.025,s*.245,75);
+          axle(steel,s*.4,-.337,0,.1,.5,s*.2);
+          plate(dark,s*.4,-.34,0,.34,.46,.39,s*.2,8);
+          plate(shell,s*.405,-.32,.19,.3,.39,.15,s*.2,18);
+          plate(steel,s*.55,-.3,.02,.13,.36,.37,s*.2,42);
+          plate(shellLight,s*.395,-.35,.275,.15,.3,.055,s*.2,58);
+          plate(red,s*.397,-.35,.31,.085,.24,.022,s*.2,72);
           for (const k of [-1,1]) boltAt(s*.422+k*.098,-.325,.294,20);
           const knee = pivot(s*.49,-.633,.053);
-          joint(.49,-.633,.053,.192,.43);
-          plate(red,s*.49,-.666,.225,.36,.354,.233,s*.133,35);
-          plate(shellLight,s*.49,-.662,.351,.153,.285,.046,s*.133,70);
-          plate(black,s*.548,-.965,-.024,.18,.524,.19,s*.146);
-          axle(steel,s*.645,-.991,.063,.043,.579,s*.146);
-          plate(shell,s*.564,-1.066,.11,.381,.426,.327,s*.146,5);
-          plate(dark,s*.735,-1.008,-.023,.14,.417,.37,s*.146,40);
-          plate(steel,s*.552,-1.067,.281,.21,.292,.059,s*.146,80);
-          plate(red,s*.55,-1.07,.32,.105,.27,.027,s*.146,90);
-          for (let j=0;j<3;j++) plate(black,s*.565,-1.011-j*.054,.277,.154,.022,.021,0,5);
+          joint(.46,-.633,.053,.16,.39);
+          plate(red,s*.46,-.665,.215,.3,.31,.21,s*.13,32);
+          plate(shellLight,s*.46,-.66,.33,.125,.25,.042,s*.13,62);
+          plate(black,s*.53,-.95,-.02,.15,.5,.17,s*.13);
+          axle(steel,s*.62,-.98,.06,.035,.55,s*.13);
+          plate(shell,s*.54,-1.05,.1,.3,.4,.29,s*.13,5);
+          plate(dark,s*.69,-1,-.02,.12,.4,.33,s*.13,36);
+          plate(steel,s*.53,-1.055,.265,.18,.27,.052,s*.13,75);
+          plate(red,s*.53,-1.055,.3,.085,.25,.024,s*.13,86);
+          for (let j=0;j<3;j++) plate(black,s*.54,-1-j*.052,.267,.13,.02,.02,0,5);
           const ankle = pivot(s*.61,-1.294,.012);
           joint(.61,-1.294,.012,.143,.397);
           axle(steel,s*.61,-1.394,.012,.094,.152);
-          plate(black,s*.622,-1.491,.107,.572,.139,.814);
-          plate(shell,s*.622,-1.397,.108,.54,.209,.732,0,5);
-          plate(dark,s*.622,-1.378,.352,.483,.216,.314,0,10,.32);
-          plate(steel,s*.622,-1.368,.387,.334,.18,.29,0,90,.32);
+          plate(black,s*.6,-1.49,.12,.46,.12,.72);
+          plate(shell,s*.6,-1.4,.11,.43,.18,.64,0,5);
+          plate(dark,s*.6,-1.38,.34,.4,.19,.28,0,10,.32);
+          plate(steel,s*.6,-1.37,.37,.29,.15,.25,0,85,.32);
+          plate(red,s*.6,-1.4,.42,.18,.06,.18,0,92,.32);
           collectAfter(ankle);
           collectAfter(knee);
           collectAfter(hip);
@@ -1429,12 +1452,12 @@
         for (const child of [...root.children]) torso.add(child);
         torso.attach(coreLight);
         body.add(torso);
-        body.scale.set(.9,1.12,1);
+        body.scale.set(.82,1.16,.92);
         root.add(body);
         const wave = new THREE.Mesh(new THREE.RingGeometry(.92,1,64),
           new THREE.MeshBasicMaterial({color:0x9eefff,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
         wave.rotation.x=-Math.PI/2;
-        wave.position.y=-1.54;
+        wave.position.y=-1.74;
         root.add(wave);
         for (const part of robotParts) part.rest.copy(part.object.position);
         const extras = enhancementItems.map((_,index) => {
@@ -1464,7 +1487,7 @@
         root.add(sparkles);
         const floor = new THREE.Mesh(new THREE.PlaneGeometry(80,80), new THREE.ShadowMaterial({ color: 0x020714, opacity: .22 }));
         floor.rotation.x = -Math.PI / 2;
-        floor.position.y = -1.58;
+        floor.position.y = -1.76;
         floor.receiveShadow = true;
         scene.add(floor);
         const shadowCanvas = document.createElement("canvas");
@@ -1483,11 +1506,11 @@
           new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false, opacity: .92 })
         );
         softShadowMesh.rotation.x = -Math.PI / 2;
-        softShadowMesh.position.set(0,-1.56,0);
+        softShadowMesh.position.set(0,-1.74,0);
         root.add(softShadowMesh);
         const floorGlow = new THREE.Mesh(new THREE.CircleGeometry(1.15,64), new THREE.MeshBasicMaterial({ color: 0x35b9aa, transparent: true, opacity: .08, depthWrite: false }));
         floorGlow.rotation.x = -Math.PI / 2;
-        floorGlow.position.set(0,-1.565,0);
+        floorGlow.position.set(0,-1.745,0);
         floorGlow.scale.set(1.7,.72,1);
         root.add(floorGlow);
         root.position.y = .08;
@@ -1594,7 +1617,7 @@
             updateCamera();
           }
           // Follow the planted thigh's vertical travel as the knee bends.
-          body.position.y = .18 + 1.12*(flight*4.4 - .49*(1-Math.cos(1.62*crouch)) - .053*Math.sin(1.62*crouch));
+          body.position.y = 1.02*(flight*4.4 - .49*(1-Math.cos(1.62*crouch)) - .053*Math.sin(1.62*crouch));
           torso.rotation.x = load*.57 + landing*1.065 + impact*.018 - thrust*.095;
           helmet.rotation.x = -torso.rotation.x*.8 + impact*.14;
           for (const {hip,knee,ankle,side} of legs) {
